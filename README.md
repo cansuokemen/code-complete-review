@@ -17,6 +17,8 @@ An agent skill that reviews a pull request, branch or diff against the construct
 
 In short: the skill catches as much as a plain review, says it in far fewer findings, and anchors each one in the book, at roughly 8 times the cost. The test set is small, so read the limits below before relying on these numbers.
 
+Written by Cansu Ökemen, released under the MIT licence.
+
 ## Kurulum
 
 Claude Code (kullanıcı seviyesinde, her projede geçerli):
@@ -173,6 +175,10 @@ eval/
   judgments/              yargıç çıktıları
   results.md              sonuç tabloları
 ```
+
+## Yazar ve lisans
+
+Skill'i ve ölçüm düzeneğini [Cansu Ökemen](https://github.com/cansuokemen) yazdı. Repo [MIT lisansı](LICENSE) ile yayınlanıyor.
 
 ## Telif
 
