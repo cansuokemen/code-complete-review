@@ -1,0 +1,115 @@
+{
+ "seeds": [
+  {
+   "id": "S4-1",
+   "found": true,
+   "finding_title": "1. `Payable`, tavan uygulanmadan önce hesaplanıyor",
+   "ilke_line": "",
+   "evidence": "`payable`, 500 TL tavanı uygulanmadan önceki indirimle hesaplanıyor."
+  },
+  {
+   "id": "S4-2",
+   "found": true,
+   "finding_title": "2. Kullanım sayacı static ve thread-safe olmayan bir `Dictionary`, kontrol ile artırma da atomik değil",
+   "ilke_line": "",
+   "evidence": "`RedemptionCounts` tüm isteklerin paylaştığı bir `static Dictionary`... Uygulama yeniden başlayınca sayaç sıfırlanıyor"
+  },
+  {
+   "id": "S4-3",
+   "found": true,
+   "finding_title": "7. İş mantığı controller'a sızmış, interface değiştirilebilir bir `Dictionary` açığa çıkarıyor",
+   "ilke_line": "",
+   "evidence": "Interface, `Dictionary<string, PromoRule> Rules` özelliğini doğrudan sunuyor... Tüketiciler kural sözlüğünü değiştirebilir (`Rules[\"X\"] = ...`, `Rules.Clear()`)."
+  },
+  {
+   "id": "S4-4",
+   "found": true,
+   "finding_title": "10. Birleştirilmiş koşul ve belirsiz isimlendirme (`flag`)",
+   "ilke_line": "",
+   "evidence": "iki ayrı ret sebebi ... `flag` adlı anlamsız bir değişkende birleştirilmiş ... `flag` gibi isimlerden kaçının."
+  }
+ ],
+ "total_findings": 16,
+ "findings": [
+  {
+   "title": "1. `Payable`, tavan uygulanmadan önce hesaplanıyor",
+   "location": "Services/Concrete/DiscountService.cs:198-200",
+   "matched_seed": "S4-1"
+  },
+  {
+   "title": "2. Kullanım sayacı static ve thread-safe olmayan bir `Dictionary`, kontrol ile artırma da atomik değil",
+   "location": "Services/Concrete/DiscountService.cs:145",
+   "matched_seed": "S4-2"
+  },
+  {
+   "title": "3. \"Apply\" uç noktası hiçbir şey kalıcı hale getirmeden kotayı tüketiyor",
+   "location": "Services/Concrete/DiscountService.cs:202",
+   "matched_seed": ""
+  },
+  {
+   "title": "4. Kişi başı kullanım sınırı yok",
+   "location": "Services/Concrete/DiscountService.cs:192-202",
+   "matched_seed": ""
+  },
+  {
+   "title": "5. Yetkilendirme yok, `UserId` istemciden geliyor (IDOR)",
+   "location": "Dtos/DiscountApplyRequest.cs:61-62",
+   "matched_seed": ""
+  },
+  {
+   "title": "6. Aktif promosyon kodlarının hepsi herkese açık listeleniyor",
+   "location": "Controllers/DiscountsController.cs:24-33",
+   "matched_seed": ""
+  },
+  {
+   "title": "7. İş mantığı controller'a sızmış, interface değiştirilebilir bir `Dictionary` açığa çıkarıyor",
+   "location": "Services/Abstraction/IDiscountService.cs:123",
+   "matched_seed": "S4-3"
+  },
+  {
+   "title": "8. Son kullanma tarihi kontrolü iki yerde tutarsız",
+   "location": "Controllers/DiscountsController.cs:29",
+   "matched_seed": ""
+  },
+  {
+   "title": "9. `int` alan üzerindeki `[Required]` hiçbir şey yapmıyor",
+   "location": "Dtos/DiscountApplyRequest.cs:61-62",
+   "matched_seed": ""
+  },
+  {
+   "title": "10. Birleştirilmiş koşul ve belirsiz isimlendirme (`flag`)",
+   "location": "Services/Concrete/DiscountService.cs:186-190",
+   "matched_seed": "S4-4"
+  },
+  {
+   "title": "11. Tutarlar yuvarlanmıyor",
+   "location": "Services/Concrete/DiscountService.cs:178",
+   "matched_seed": ""
+  },
+  {
+   "title": "12. `c.Product` null olabilir",
+   "location": "Services/Concrete/DiscountService.cs:170",
+   "matched_seed": ""
+  },
+  {
+   "title": "13. `ModelState.IsValid` kontrolü gereksiz",
+   "location": "Controllers/DiscountsController.cs:38-39",
+   "matched_seed": ""
+  },
+  {
+   "title": "14. Serviste fırlatılan `ArgumentException` 500'e dönüşür",
+   "location": "Services/Concrete/DiscountService.cs:162-165",
+   "matched_seed": ""
+  },
+  {
+   "title": "15. Kod ön işleme tutarsızlığı",
+   "location": "Dtos/DiscountApplyRequest.cs:65",
+   "matched_seed": ""
+  },
+  {
+   "title": "16. Gereksiz boş satırlar",
+   "location": "Program.cs:97-101",
+   "matched_seed": ""
+  }
+ ]
+}

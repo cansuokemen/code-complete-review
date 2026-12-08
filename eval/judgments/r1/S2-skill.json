@@ -1,0 +1,90 @@
+{
+ "seeds": [
+  {
+   "id": "S2-1",
+   "found": true,
+   "finding_title": "[Önemli] Tutar ve tarih CSV'ye geçerli kültürle yazılıyor",
+   "ilke_line": "`Fundamental Data Types › Characters and Strings`",
+   "evidence": "Satır 55'te `expense.Amount.ToString(\"0.00\")` ... kültür verilmeden çağrılıyor. Aynı metodun 62. satırındaki toplam ise `CultureInfo.InvariantCulture` kullanıyor."
+  },
+  {
+   "id": "S2-2",
+   "found": true,
+   "finding_title": "[Kritik] Repository hatası yutuluyor, hata \"boş dışa aktarım\" olarak dönüyor",
+   "ilke_line": "`Defensive Programming › Exceptions`",
+   "evidence": "`try { … } catch (Exception) { return Header; }` içinde. Hata loglanmıyor ve yeniden fırlatılmıyor."
+  },
+  {
+   "id": "S2-3",
+   "found": false,
+   "finding_title": "",
+   "ilke_line": "",
+   "evidence": ""
+  },
+  {
+   "id": "S2-4",
+   "found": true,
+   "finding_title": "[Öneri] Filtre koşulları `foreach` içinde dört seviye iç içe",
+   "ilke_line": "`General Control Issues › Taming Dangerously Deep Nesting`",
+   "evidence": "Üç `if` var: `>= fromUtc`, `< toUtc` ve kategori. Hiçbirinde `else` yok. Asıl iş dördüncü seviyede."
+  }
+ ],
+ "total_findings": 11,
+ "findings": [
+  {
+   "title": "[Kritik] Repository hatası yutuluyor, hata \"boş dışa aktarım\" olarak dönüyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:35-42",
+   "matched_seed": "S2-2"
+  },
+  {
+   "title": "[Önemli] Tutar ve tarih CSV'ye geçerli kültürle yazılıyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:55",
+   "matched_seed": "S2-1"
+  },
+  {
+   "title": "[Önemli] Kullanıcının tüm gider geçmişi belleğe alınıp C# tarafında süzülüyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:37, 44-60",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] Filtre koşulları `foreach` içinde dört seviye iç içe",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:47-60",
+   "matched_seed": "S2-4"
+  },
+  {
+   "title": "[Öneri] `fromUtc`/`toUtc` adları UTC vaat ediyor ama değer normalize edilmiyor",
+   "location": "AutoPayOrganizer.API/Controllers/ExpensesController.cs:21-22, 36",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] `_expenses` alanı gider değil, repository tutuyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:12, 37, 44",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] `\"0.00\"` tutar biçimi iki yerde literal olarak yazılmış",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:55, 62",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Soru] `to` sınırı dahil mi, hariç mi?",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:49-51",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Kritik] Export endpoint'inde kimlik ve sahiplik kontrolü yok",
+   "location": "AutoPayOrganizer.API/Controllers/ExpensesController.cs:18-38",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] `Category` alanı CSV formül enjeksiyonuna açık",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:55, 66-70",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Soru] `Expense.Category` null olabilir mi?",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:55, 68",
+   "matched_seed": ""
+  }
+ ]
+}

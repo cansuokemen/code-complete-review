@@ -1,0 +1,75 @@
+{
+ "seeds": [
+  {
+   "id": "S5-1",
+   "found": true,
+   "finding_title": "[Soru] `Game.Name` null olabilir mi?",
+   "ilke_line": "",
+   "evidence": "`Name` alanı eksik olan tek bir belge `name` parametresi verilen her aramayı `NullReferenceException` ile 500'e düşürür."
+  },
+  {
+   "id": "S5-2",
+   "found": true,
+   "finding_title": "[Kritik] `GetMostPlayedAsync` döngüsü bir eleman fazla dönüyor",
+   "ilke_line": "`Controlling Loops › Correspondence Between Loops and Arrays`",
+   "evidence": "Geçerli son indeks `limit - 1`, ama döngü `limit`'e kadar gidiyor... `ArgumentOutOfRangeException` atar... `count + 1` kayıt döner"
+  },
+  {
+   "id": "S5-3",
+   "found": true,
+   "finding_title": "[Öneri] `GetTopRatedAsync` LINQ yerine elle seçmeli sıralama yapıyor",
+   "ilke_line": "`Controlling Loops › Selecting the Kind of Loop`",
+   "evidence": "İç içe iki `for` her turda en yüksek `AverageRating`'i bulup `RemoveAt` ile listeden çıkarıyor."
+  },
+  {
+   "id": "S5-4",
+   "found": true,
+   "finding_title": "[Önemli] Sıralama iki bool ile ifade edilmiş; `descending` ada göre sıralamada etkisiz",
+   "ilke_line": "`Fundamental Data Types › Boolean Variables`",
+   "evidence": "`SearchGamesAsync` sekiz parametre alıyor ve bunların üçü yan yana bool... Sıraları karışırsa derleyici bunu yakalamaz."
+  }
+ ],
+ "total_findings": 8,
+ "findings": [
+  {
+   "title": "[Kritik] `GetMostPlayedAsync` döngüsü bir eleman fazla dönüyor",
+   "location": "Services/GameService.cs:280",
+   "matched_seed": "S5-2"
+  },
+  {
+   "title": "[Önemli] Tüm koleksiyon belleğe çekilip filtreleme, sıralama ve sayfalama C#'ta yapılıyor",
+   "location": "Services/GameService.cs:221",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] Sıralama iki bool ile ifade edilmiş; `descending` ada göre sıralamada etkisiz",
+   "location": "Services/GameService.cs:199-200",
+   "matched_seed": "S5-4"
+  },
+  {
+   "title": "[Öneri] `top-rated` ve `most-played` aynı `count` doğrulamasını tekrarlıyor",
+   "location": "Controllers/GamesController.cs:82-85",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] `(page - 1) * pageSize` `int` sınırını aşabiliyor",
+   "location": "Services/GameService.cs:243",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] `GetTopRatedAsync` LINQ yerine elle seçmeli sıralama yapıyor",
+   "location": "Services/GameService.cs:253-268",
+   "matched_seed": "S5-3"
+  },
+  {
+   "title": "[Öneri] Sayfalanan sıralamada eşitliği bozan bir anahtar yok",
+   "location": "Services/GameService.cs:221",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Soru] `Game.Name` null olabilir mi?",
+   "location": "Services/GameService.cs:226",
+   "matched_seed": "S5-1"
+  }
+ ]
+}

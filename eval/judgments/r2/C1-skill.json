@@ -1,0 +1,16 @@
+{
+ "seeds": [],
+ "total_findings": 2,
+ "findings": [
+  {
+   "title": "[Öneri] Controller, soyutlamayı atlayıp somut servis sınıfına bağlanıyor",
+   "location": "Controllers/StockReportsController.cs:3",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] Rapor 200 satırda kesiliyor ve istemci bunu fark edemiyor",
+   "location": "Services/Concrete/LowStockReportService.cs:51",
+   "matched_seed": ""
+  }
+ ]
+}

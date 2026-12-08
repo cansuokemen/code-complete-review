@@ -1,0 +1,120 @@
+{
+ "seeds": [
+  {
+   "id": "S4-1",
+   "found": true,
+   "finding_title": "### 1. Ödenecek tutar, üst sınır uygulanmamış indirimle hesaplanıyor",
+   "ilke_line": "",
+   "evidence": "`payable`, `MaxDiscountAmount` sınırı uygulanmadan önce hesaplanıyor."
+  },
+  {
+   "id": "S4-2",
+   "found": true,
+   "finding_title": "### 2. Statik ve thread-safe olmayan `Dictionary` ile kullanım sayacında race condition",
+   "ilke_line": "",
+   "evidence": "`RedemptionCounts` statik bir `Dictionary<string,int>`. Servis Scoped olsa da bu sözlüğü bütün istekler eşzamanlı paylaşıyor."
+  },
+  {
+   "id": "S4-3",
+   "found": true,
+   "finding_title": "### 6. Arayüz değiştirilebilir bir `Dictionary` dışarı açıyor, iş mantığı controller'a taşmış",
+   "ilke_line": "",
+   "evidence": "`Rules`, `Dictionary<string, PromoRule>` olarak public... Tüketen her kod kuralları ekleyebilir, silebilir, değiştirebilir. Bu kapsüllemeyi bozuyor."
+  },
+  {
+   "id": "S4-4",
+   "found": true,
+   "finding_title": "### 10. `flag` değişken adı ve birleştirilmiş hata mesajı",
+   "ilke_line": "",
+   "evidence": "`flag` adı hiçbir şey anlatmıyor."
+  }
+ ],
+ "total_findings": 17,
+ "findings": [
+  {
+   "title": "1. Ödenecek tutar, üst sınır uygulanmamış indirimle hesaplanıyor",
+   "location": "Services/Concrete/DiscountService.cs:65-67",
+   "matched_seed": "S4-1"
+  },
+  {
+   "title": "2. Statik ve thread-safe olmayan `Dictionary` ile kullanım sayacında race condition",
+   "location": "Services/Concrete/DiscountService.cs:12",
+   "matched_seed": "S4-2"
+  },
+  {
+   "title": "3. `apply` çağrısı kodu \"harcıyor\", ama indirim siparişe bağlanmıyor",
+   "location": "Services/Concrete/DiscountService.cs:69",
+   "matched_seed": ""
+  },
+  {
+   "title": "4. `UserId` istek gövdesinden alınıyor (IDOR) ve yetkilendirme yok",
+   "location": "Dtos/DiscountApplyRequest.cs:8-9",
+   "matched_seed": ""
+  },
+  {
+   "title": "5. Tüm aktif promosyon kodları herkese açık listeleniyor",
+   "location": "Controllers/DiscountsController.cs:18-27",
+   "matched_seed": ""
+  },
+  {
+   "title": "6. Arayüz değiştirilebilir bir `Dictionary` dışarı açıyor, iş mantığı controller'a taşmış",
+   "location": "Services/Abstraction/IDiscountService.cs:9",
+   "matched_seed": "S4-3"
+  },
+  {
+   "title": "7. Kurallar kod içine gömülü ve her istekte yeniden oluşturuluyor",
+   "location": "Services/Concrete/DiscountService.cs:21-25",
+   "matched_seed": ""
+  },
+  {
+   "title": "8. Servis içinde yakalanmayan `ArgumentException` 500'e dönüşüyor",
+   "location": "Services/Concrete/DiscountService.cs:29-32",
+   "matched_seed": ""
+  },
+  {
+   "title": "9. Ucuz kod doğrulaması, veritabanı sorgusundan sonra yapılıyor",
+   "location": "Services/Concrete/DiscountService.cs:34-51",
+   "matched_seed": ""
+  },
+  {
+   "title": "10. `flag` değişken adı ve birleştirilmiş hata mesajı",
+   "location": "Services/Concrete/DiscountService.cs:53-57",
+   "matched_seed": "S4-4"
+  },
+  {
+   "title": "11. İndirim tutarı yuvarlanmıyor",
+   "location": "Services/Concrete/DiscountService.cs:65",
+   "matched_seed": ""
+  },
+  {
+   "title": "12. Değer tipinde `[Required]` etkisiz",
+   "location": "Dtos/DiscountApplyRequest.cs:7-8",
+   "matched_seed": ""
+  },
+  {
+   "title": "Gereksiz `ModelState.IsValid` kontrolü",
+   "location": "Controllers/DiscountsController.cs:38-39",
+   "matched_seed": ""
+  },
+  {
+   "title": "Lazy LINQ sorgusu döndürülüyor",
+   "location": "Controllers/DiscountsController.cs:24-27",
+   "matched_seed": ""
+  },
+  {
+   "title": "`c.Product` null olursa NullReferenceException",
+   "location": "Services/Concrete/DiscountService.cs:45",
+   "matched_seed": ""
+  },
+  {
+   "title": "Scoped servis statik paylaşılan state tutuyor / boş satırlar",
+   "location": "Program.cs:22",
+   "matched_seed": ""
+  },
+  {
+   "title": "Diff'te hiç test yok",
+   "location": "",
+   "matched_seed": ""
+  }
+ ]
+}

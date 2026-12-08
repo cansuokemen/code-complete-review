@@ -1,0 +1,6 @@
+eval/sources/
+eval/work/
+eval/runs/**/*.jsonl
+eval/runs/**/*.err
+eval/runs/**/*.log
+.DS_Store

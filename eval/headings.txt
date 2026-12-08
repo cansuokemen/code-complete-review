@@ -1,0 +1,124 @@
+5.1 Design Challenges
+5.2 Key Design Concepts
+5.3 Design Building Blocks: Heuristics
+5.4 Design Practices
+5.5 Comments on Popular Methodologies
+7.1 Valid Reasons to Create a Routine
+7.2 Design at the Routine Level
+7.3 Good Routine Names
+7.4 How Long Can a Routine Be?
+7.5 How to Use Routine Parameters
+7.6 Special Considerations in the Use of Functions
+7.7 Macro Routines and Inline Routines
+10.1 Data Literacy
+10.2 Making Variable Declarations Easy
+10.3 Guidelines for Initializing Variables
+10.4 Scope
+10.5 Persistence
+10.6 Binding Time
+10.7 Relationship Between Data Types and Control Structures
+10.8 Using Each Variable for Exactly One Purpose
+12.1 Numbers in General
+12.2 Integers
+12.3 Floating-Point Numbers
+12.4 Characters and Strings
+12.5 Boolean Variables
+12.6 Enumerated Types
+12.7 Named Constants
+12.8 Arrays
+12.9 Creating Your Own Types (Type Aliasing)
+6.1 Class Foundations: Abstract Data Types (ADTs)
+6.2 Good Class Interfaces
+6.3 Design and Implementation Issues
+6.4 Reasons to Create a Class
+6.5 Language-Specific Issues
+6.6 Beyond Classes: Packages
+14.1 Statements That Must Be in a Specific Order
+14.2 Statements Whose Order Doesn't Matter
+15.1 if Statements
+15.2 case Statements
+8.1 Protecting Your Program from Invalid Inputs
+8.2 Assertions
+8.3 Error-Handling Techniques
+8.4 Exceptions
+8.5 Barricade Your Program to Contain the Damage Caused by Errors
+8.6 Debugging Aids
+8.7 Determining How Much Defensive Programming to Leave in Production Code
+8.8 Being Defensive About Defensive Programming
+11.1 Considerations in Choosing Good Names
+11.2 Naming Specific Types of Data
+11.3 The Power of Naming Conventions
+11.4 Informal Naming Conventions
+11.5 Standardized Prefixes
+11.6 Creating Short Names That Are Readable
+11.7 Kinds of Names to Avoid
+17.1 Multiple Returns from a Routine
+17.2 Recursion
+17.3 goto
+17.4 Perspective on Unusual Control Structures
+13.1 Structures
+13.2 Pointers
+13.3 Global Data
+19.1 Boolean Expressions
+19.2 Compound Statements (Blocks)
+19.3 Null Statements
+19.4 Taming Dangerously Deep Nesting
+19.5 A Programming Foundation: Structured Programming
+19.6 Control Structures and Complexity
+18.1 General Considerations in Using Table-Driven Methods
+18.2 Direct Access Tables
+18.3 Indexed Access Tables
+18.4 Stair-Step Access Tables
+18.5 Other Examples of Table Lookups
+31.1 Layout Fundamentals
+31.2 Layout Techniques
+31.3 Layout Styles
+31.4 Laying Out Control Structures
+31.5 Laying Out Individual Statements
+31.6 Laying Out Comments
+31.7 Laying Out Routines
+31.8 Laying Out Classes
+16.1 Selecting the Kind of Loop
+16.2 Controlling the Loop
+16.3 Creating Loops Easily: From the Inside Out
+16.4 Correspondence Between Loops and Arrays
+25.1 Performance Overview
+25.2 Introduction to Code Tuning
+25.3 Kinds of Fat and Molasses
+25.4 Measurement
+25.5 Iteration
+25.6 Summary of the Approach to Code Tuning
+32.1 External Documentation
+32.2 Programming Style as Documentation
+32.3 To Comment or Not to Comment
+32.4 Keys to Effective Comments
+32.5 Commenting Techniques
+32.6 IEEE Standards
+24.1 Kinds of Software Evolution
+24.2 Introduction to Refactoring
+24.3 Specific Refactorings
+24.4 Refactoring Safely
+24.5 Refactoring Strategies
+22.1 Role of Developer Testing in Software Quality
+22.2 Recommended Approach to Developer Testing
+22.3 Bag of Testing Tricks
+22.4 Typical Errors
+22.5 Test-Support Tools
+22.6 Improving Your Testing
+22.7 Keeping Test Records
+34.1 Conquer Complexity
+34.2 Pick Your Process
+34.3 Write Programs for People First, Computers Second
+34.4 Program into Your Language, Not in It
+34.5 Focus Your Attention with the Help of Conventions
+34.6 Program in Terms of the Problem Domain
+34.7 Watch for Falling Rocks
+34.8 Iterate, Repeatedly, Again and Again
+34.9 Thou Shalt Rend Software and Religion Asunder
+26.1 Logic
+26.2 Loops
+26.3 Data Transformations
+26.4 Expressions
+26.5 Routines
+26.6 Recoding in a Low-Level Language
+26.7 The More Things Change, the More They Stay the Same

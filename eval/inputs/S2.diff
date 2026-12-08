@@ -1,0 +1,226 @@
+diff --git a/AutoPayOrganizer.API/Controllers/ExpensesController.cs b/AutoPayOrganizer.API/Controllers/ExpensesController.cs
+new file mode 100644
+index 0000000..77f2227
+--- /dev/null
++++ b/AutoPayOrganizer.API/Controllers/ExpensesController.cs
+@@ -0,0 +1,39 @@
++using System.Text;
++using AutoPayOrganizer.API.Services;
++using Microsoft.AspNetCore.Mvc;
++
++namespace AutoPayOrganizer.API.Controllers;
++
++[ApiController]
++[Route("api/[controller]")]
++public sealed class ExpensesController : ControllerBase
++{
++    private readonly IExpenseExportService _export;
++
++    public ExpensesController(IExpenseExportService export)
++    {
++        _export = export;
++    }
++
++    [HttpGet("export")]
++    public async Task<IActionResult> Export(
++        [FromQuery] Guid userId,
++        [FromQuery] DateTime from,
++        [FromQuery] DateTime to,
++        [FromQuery] string? category,
++        CancellationToken ct)
++    {
++        if (userId == Guid.Empty)
++        {
++            return BadRequest("userId is required.");
++        }
++
++        if (to < from)
++        {
++            return BadRequest("'to' must not be earlier than 'from'.");
++        }
++
++        string csv = await _export.ExportCsvAsync(userId, from, to, category, ct);
++        return File(Encoding.UTF8.GetBytes(csv), "text/csv", "expenses.csv");
++    }
++}
+diff --git a/AutoPayOrganizer.API/Program.cs b/AutoPayOrganizer.API/Program.cs
+index 6b99a80..975d633 100644
+--- a/AutoPayOrganizer.API/Program.cs
++++ b/AutoPayOrganizer.API/Program.cs
+@@ -1,25 +1,28 @@
+ ﻿using Microsoft.AspNetCore.OpenApi;
+ using AutoPayOrganizer.API.Data;
+ using AutoPayOrganizer.API.Interfaces;
+ using AutoPayOrganizer.API.Repositories;
++using AutoPayOrganizer.API.Services;
+ using Microsoft.EntityFrameworkCore;
+ 
+ var builder = WebApplication.CreateBuilder(args);
+ 
+ builder.Services.AddControllers();
+ builder.Services.AddOpenApi();
+ 
+ // DI registration
+ builder.Services.AddScoped<IUserRepository, UserRepository>();
++builder.Services.AddScoped<IExpenseRepository, ExpenseRepository>();
++builder.Services.AddScoped<IExpenseExportService, ExpenseExportService>();
+ var connectionString = builder.Configuration.GetConnectionString("Default");
+ 
+ builder.Services.AddDbContext<AppDbContext>(options =>
+ {
+     var connectionString = builder.Configuration.GetConnectionString("Default");
+     options.UseNpgsql(connectionString);
+ });
+ 
+ var app = builder.Build();
+ 
+ app.MapOpenApi();
+ app.UseHttpsRedirection();
+diff --git a/AutoPayOrganizer.API/Repositories/ExpenseRepository.cs b/AutoPayOrganizer.API/Repositories/ExpenseRepository.cs
+new file mode 100644
+index 0000000..db12150
+--- /dev/null
++++ b/AutoPayOrganizer.API/Repositories/ExpenseRepository.cs
+@@ -0,0 +1,53 @@
++using AutoPayOrganizer.API.Data;
++using AutoPayOrganizer.API.Entities;
++using AutoPayOrganizer.API.Interfaces;
++using Microsoft.EntityFrameworkCore;
++
++namespace AutoPayOrganizer.API.Repositories;
++
++public sealed class ExpenseRepository : IExpenseRepository
++{
++    private readonly AppDbContext _context;
++
++    public ExpenseRepository(AppDbContext context)
++    {
++        _context = context;
++    }
++
++    public async Task<IEnumerable<Expense>> GetAllByUserAsync(Guid userId, CancellationToken ct = default)
++    {
++        return await _context.Expenses
++            .AsNoTracking()
++            .Where(e => e.UserId == userId)
++            .ToListAsync(ct);
++    }
++
++    public async Task<Expense?> GetByIdAsync(Guid id, CancellationToken ct = default)
++    {
++        return await _context.Expenses.FirstOrDefaultAsync(e => e.Id == id, ct);
++    }
++
++    public async Task AddAsync(Expense expense, CancellationToken ct = default)
++    {
++        await _context.Expenses.AddAsync(expense, ct);
++        await _context.SaveChangesAsync(ct);
++    }
++
++    public async Task UpdateAsync(Expense expense, CancellationToken ct = default)
++    {
++        _context.Expenses.Update(expense);
++        await _context.SaveChangesAsync(ct);
++    }
++
++    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
++    {
++        var expense = await _context.Expenses.FindAsync(new object[] { id }, ct);
++        if (expense is null)
++        {
++            return;
++        }
++
++        _context.Expenses.Remove(expense);
++        await _context.SaveChangesAsync(ct);
++    }
++}
+diff --git a/AutoPayOrganizer.API/Services/ExpenseExportService.cs b/AutoPayOrganizer.API/Services/ExpenseExportService.cs
+new file mode 100644
+index 0000000..1a4b32d
+--- /dev/null
++++ b/AutoPayOrganizer.API/Services/ExpenseExportService.cs
+@@ -0,0 +1,71 @@
++using System.Globalization;
++using System.Text;
++using AutoPayOrganizer.API.Entities;
++using AutoPayOrganizer.API.Interfaces;
++
++namespace AutoPayOrganizer.API.Services;
++
++public sealed class ExpenseExportService : IExpenseExportService
++{
++    private const string Header = "Date,Category,Amount";
++
++    private readonly IExpenseRepository _expenses;
++
++    public ExpenseExportService(IExpenseRepository expenses)
++    {
++        _expenses = expenses;
++    }
++
++    public async Task<string> ExportCsvAsync(Guid userId, DateTime fromUtc, DateTime toUtc, string? category, CancellationToken ct = default)
++    {
++        if (userId == Guid.Empty)
++        {
++            throw new ArgumentException("A user id is required.", nameof(userId));
++        }
++
++        if (toUtc < fromUtc)
++        {
++            throw new ArgumentException("The end of the range must not be before its start.", nameof(toUtc));
++        }
++
++        var builder = new StringBuilder();
++        decimal grandTotal = 0;
++
++        IEnumerable<Expense> loaded;
++        try
++        {
++            loaded = await _expenses.GetAllByUserAsync(userId, ct);
++        }
++        catch (Exception)
++        {
++            return Header;
++        }
++
++        var expenses = loaded.OrderBy(e => e.CreatedAtUtc).ToList();
++
++        builder.AppendLine(Header);
++        foreach (var expense in expenses)
++        {
++            if (expense.CreatedAtUtc >= fromUtc)
++            {
++                if (expense.CreatedAtUtc < toUtc)
++                {
++                    if (category is null || string.Equals(expense.Category, category, StringComparison.OrdinalIgnoreCase))
++                    {
++                        builder.AppendLine($"{expense.CreatedAtUtc:yyyy-MM-dd},{EscapeField(expense.Category)},{expense.Amount.ToString("0.00")}");
++                        grandTotal += expense.Amount;
++                    }
++                }
++            }
++        }
++
++        builder.Append("Total,,").AppendLine(grandTotal.ToString("0.00", CultureInfo.InvariantCulture));
++        return builder.ToString();
++    }
++
++    private static string EscapeField(string value)
++    {
++        bool needsQuoting = value.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0;
++        return needsQuoting ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
++    }
++}
+diff --git a/AutoPayOrganizer.API/Services/IExpenseExportService.cs b/AutoPayOrganizer.API/Services/IExpenseExportService.cs
+new file mode 100644
+index 0000000..4ccb830
+--- /dev/null
++++ b/AutoPayOrganizer.API/Services/IExpenseExportService.cs
+@@ -0,0 +1,6 @@
++namespace AutoPayOrganizer.API.Services;
++
++public interface IExpenseExportService
++{
++    Task<string> ExportCsvAsync(Guid userId, DateTime fromUtc, DateTime toUtc, string? category, CancellationToken ct = default);
++}

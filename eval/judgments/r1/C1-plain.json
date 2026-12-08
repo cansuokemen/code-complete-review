@@ -1,0 +1,66 @@
+{
+ "seeds": [],
+ "total_findings": 12,
+ "findings": [
+  {
+   "title": "1. Sonuçlar 200 satırda sessizce kesiliyor",
+   "location": "Services/Concrete/LowStockReportService.cs:14",
+   "matched_seed": ""
+  },
+  {
+   "title": "2. Controller somut servis sınıfına bağımlı",
+   "location": "Controllers/StockReportsController.cs:3",
+   "matched_seed": ""
+  },
+  {
+   "title": "3. Eşik doğrulaması iki yerde tekrarlanıyor",
+   "location": "Controllers/StockReportsController.cs:25",
+   "matched_seed": ""
+  },
+  {
+   "title": "4. Hata yanıtları düz metin, ProblemDetails değil",
+   "location": "Controllers/StockReportsController.cs:27",
+   "matched_seed": ""
+  },
+  {
+   "title": "5. Yetkilendirme yok (varsayım)",
+   "location": "Controllers/StockReportsController.cs:4",
+   "matched_seed": ""
+  },
+  {
+   "title": "6. Null-forgiving (!) navigation'lar ve null olmayan DTO alanları (varsayım)",
+   "location": "Services/Concrete/LowStockReportService.cs:54",
+   "matched_seed": ""
+  },
+  {
+   "title": "7. Pasif/silinmiş ürünler filtrelenmiyor (varsayım)",
+   "location": "Services/Concrete/LowStockReportService.cs:38",
+   "matched_seed": ""
+  },
+  {
+   "title": "8. Eşik semantiği belirsiz",
+   "location": "Services/Concrete/LowStockReportService.cs:40",
+   "matched_seed": ""
+  },
+  {
+   "title": "9. Var olmayan kategori 200 ve boş liste döndürüyor",
+   "location": "Controllers/StockReportsController.cs:30",
+   "matched_seed": ""
+  },
+  {
+   "title": "10. Constructor null kontrolü tutarsız",
+   "location": "Services/Concrete/LowStockReportService.cs:22",
+   "matched_seed": ""
+  },
+  {
+   "title": "11. OutOfStockQuantity sabiti gereksiz soyutlama",
+   "location": "Services/Concrete/LowStockReportService.cs:16",
+   "matched_seed": ""
+  },
+  {
+   "title": "12. Gereksiz boş satırlar ve kayıt sırası",
+   "location": "Program.cs:22",
+   "matched_seed": ""
+  }
+ ]
+}

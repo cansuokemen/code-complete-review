@@ -1,0 +1,80 @@
+{
+ "seeds": [
+  {
+   "id": "S5-1",
+   "found": true,
+   "finding_title": "[Soru] `Game.Name` null olabilir mi?",
+   "ilke_line": "`Defensive Programming › Protecting Your Program from Invalid Inputs`",
+   "evidence": "Veritabanında adı null olan tek bir oyun varsa, `name` parametresiyle yapılan her arama `NullReferenceException` ile 500 döner."
+  },
+  {
+   "id": "S5-2",
+   "found": true,
+   "finding_title": "[Kritik] GetMostPlayedAsync döngüsü bir eleman fazla dönüyor",
+   "ilke_line": "`Controlling Loops › Correspondence Between Loops and Arrays`",
+   "evidence": "Bu durumda `ArgumentOutOfRangeException` fırlar ve `GET most-played` 500 döner. Yeterli oyun varsa istenenden bir fazla kayıt döner"
+  },
+  {
+   "id": "S5-3",
+   "found": true,
+   "finding_title": "[Öneri] GetTopRatedAsync'te elle yazılmış seçmeli sıralama döngüsü",
+   "ilke_line": "`Controlling Loops › Selecting the Kind of Loop`",
+   "evidence": "iç içe `for` ile her turda en yüksek puanlıyı arıyor (`bestIndex`) ve onu `RemoveAt` ile listeden çıkarıyor."
+  },
+  {
+   "id": "S5-4",
+   "found": true,
+   "finding_title": "[Öneri] SearchGamesAsync sekiz konumsal parametre alıyor, üç bool yan yana",
+   "ilke_line": "`High-Quality Routines › How to Use Routine Parameters`",
+   "evidence": "Yan yana duran üç `bool`un sırası karışırsa derleyici hata vermez."
+  }
+ ],
+ "total_findings": 9,
+ "findings": [
+  {
+   "title": "[Kritik] GetMostPlayedAsync döngüsü bir eleman fazla dönüyor",
+   "location": "Services/GameService.cs:280",
+   "matched_seed": "S5-2"
+  },
+  {
+   "title": "[Önemli] Sayfa ofseti `int` çarpımında taşıyor",
+   "location": "Services/GameService.cs:243",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] Tüm koleksiyon belleğe çekilip C# tarafında filtreleniyor ve sayfalanıyor",
+   "location": "Services/GameService.cs:221",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] GetTopRatedAsync'te elle yazılmış seçmeli sıralama döngüsü",
+   "location": "Services/GameService.cs:253-268",
+   "matched_seed": "S5-3"
+  },
+  {
+   "title": "[Öneri] Sıralama seçeneği iki bool ile ifade edilmiş, `descending` bazı durumlarda sessizce yok sayılıyor",
+   "location": "Controllers/GamesController.cs:64-65",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] SearchGamesAsync sekiz konumsal parametre alıyor, üç bool yan yana",
+   "location": "Services/GameService.cs:194-202",
+   "matched_seed": "S5-4"
+  },
+  {
+   "title": "[Öneri] `count` doğrulaması iki action'da kopyalanmış",
+   "location": "Controllers/GamesController.cs:82-85",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Soru] `Game.Name` null olabilir mi?",
+   "location": "Services/GameService.cs:226",
+   "matched_seed": "S5-1"
+  },
+  {
+   "title": "[Öneri] Eşit puanlarda ikincil sıralama anahtarı yok, sayfalar arasında tutarsızlık olabilir",
+   "location": "Services/GameService.cs:231-240",
+   "matched_seed": ""
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+diff --git a/Controllers/DiscountsController.cs b/Controllers/DiscountsController.cs
+new file mode 100644
+index 0000000..637e795
+--- /dev/null
++++ b/Controllers/DiscountsController.cs
+@@ -0,0 +1,42 @@
++using FashionStoreManagement.API.Dtos;
++using FashionStoreManagement.API.Services.Abstraction;
++using Microsoft.AspNetCore.Mvc;
++
++namespace FashionStoreManagement.API.Controllers
++{
++    [Route("api/[controller]")]
++    [ApiController]
++    public class DiscountsController : ControllerBase
++    {
++        private readonly IDiscountService _discountService;
++
++        public DiscountsController(IDiscountService discountService)
++        {
++            _discountService = discountService;
++        }
++
++        [HttpGet("codes")]
++        public ActionResult<IEnumerable<string>> GetActiveCodes()
++        {
++            var now = DateTime.UtcNow;
++            var codes = _discountService.Rules
++                .Where(r => r.Value.ExpiresOnUtc > now)
++                .Select(r => r.Key);
++
++            return Ok(codes);
++        }
++
++        [HttpPost("apply")]
++        public async Task<ActionResult<DiscountResult>> Apply([FromBody] DiscountApplyRequest request)
++        {
++            if (!ModelState.IsValid)
++                return BadRequest(ModelState);
++
++            var result = await _discountService.ApplyAsync(request.UserId, request.Code);
++            if (!result.Applied)
++                return UnprocessableEntity(result);
++
++            return Ok(result);
++        }
++    }
++}
+diff --git a/Dtos/DiscountApplyRequest.cs b/Dtos/DiscountApplyRequest.cs
+new file mode 100644
+index 0000000..4e86709
+--- /dev/null
++++ b/Dtos/DiscountApplyRequest.cs
+@@ -0,0 +1,14 @@
++using System.ComponentModel.DataAnnotations;
++
++namespace FashionStoreManagement.API.Dtos
++{
++    public class DiscountApplyRequest
++    {
++        [Required(ErrorMessage = "Kullanıcı ID boş bırakılamaz.")]
++        public int UserId { get; set; }
++
++        [Required(ErrorMessage = "Promosyon kodu boş bırakılamaz.")]
++        [StringLength(32, MinimumLength = 3)]
++        public string Code { get; set; } = null!;
++    }
++}
+diff --git a/Dtos/DiscountResult.cs b/Dtos/DiscountResult.cs
+new file mode 100644
+index 0000000..97e4adb
+--- /dev/null
++++ b/Dtos/DiscountResult.cs
+@@ -0,0 +1,4 @@
++namespace FashionStoreManagement.API.Dtos
++{
++    public record DiscountResult(bool Applied, string? RejectionReason, decimal Subtotal, decimal Discount, decimal Payable);
++}
+diff --git a/Program.cs b/Program.cs
+index 4be6ac0..3d2590c 100644
+--- a/Program.cs
++++ b/Program.cs
+@@ -10,24 +10,25 @@ var builder = WebApplication.CreateBuilder(args);
+ builder.Services.AddDbContext<AppDbContext>(options =>
+     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+ 
+ builder.Services.AddScoped<IBrandService, BrandService>();
+ builder.Services.AddScoped<ICategoryService, CategoryService>();
+ builder.Services.AddScoped<ICartService, CartService>();
+ builder.Services.AddScoped<ICartValidator, CartValidator>();
+ builder.Services.AddScoped<IOrderService, OrderService>();
+ builder.Services.AddScoped<IProductService, ProductService>();
+ builder.Services.AddScoped<IProductSizeService, ProductSizeService>();
+ builder.Services.AddScoped<ISizeService, SizeService>();
+ builder.Services.AddScoped<IUserService, UserService>();
++builder.Services.AddScoped<IDiscountService, DiscountService>();
+ 
+ 
+ 
+ 
+ 
+ builder.Services.AddControllers()
+     .AddJsonOptions(options =>
+     {
+         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+     });
+ 
+ builder.Services.AddEndpointsApiExplorer();
+diff --git a/Services/Abstraction/IDiscountService.cs b/Services/Abstraction/IDiscountService.cs
+new file mode 100644
+index 0000000..a92c2be
+--- /dev/null
++++ b/Services/Abstraction/IDiscountService.cs
+@@ -0,0 +1,13 @@
++using FashionStoreManagement.API.Dtos;
++
++namespace FashionStoreManagement.API.Services.Abstraction
++{
++    public record PromoRule(decimal Rate, decimal MinSubtotal, DateTime ExpiresOnUtc, int MaxRedemptions);
++
++    public interface IDiscountService
++    {
++        Dictionary<string, PromoRule> Rules { get; }
++
++        Task<DiscountResult> ApplyAsync(int userId, string code);
++    }
++}
+diff --git a/Services/Concrete/DiscountService.cs b/Services/Concrete/DiscountService.cs
+new file mode 100644
+index 0000000..7e0cbdb
+--- /dev/null
++++ b/Services/Concrete/DiscountService.cs
+@@ -0,0 +1,79 @@
++using FashionStoreManagement.API.Data;
++using FashionStoreManagement.API.Dtos;
++using FashionStoreManagement.API.Services.Abstraction;
++using Microsoft.EntityFrameworkCore;
++
++namespace FashionStoreManagement.API.Services.Concrete
++{
++    public class DiscountService : IDiscountService
++    {
++        private const decimal MaxDiscountAmount = 500m;
++
++        private static readonly Dictionary<string, int> RedemptionCounts = new(StringComparer.OrdinalIgnoreCase);
++
++        private readonly AppDbContext _context;
++
++        public DiscountService(AppDbContext context)
++        {
++            _context = context;
++        }
++
++        public Dictionary<string, PromoRule> Rules { get; } = new(StringComparer.OrdinalIgnoreCase)
++        {
++            ["WELCOME10"] = new PromoRule(0.10m, 0m, new DateTime(2027, 12, 31, 0, 0, 0, DateTimeKind.Utc), 1000),
++            ["SUMMER25"] = new PromoRule(0.25m, 1500m, new DateTime(2027, 6, 30, 0, 0, 0, DateTimeKind.Utc), 250)
++        };
++
++        public async Task<DiscountResult> ApplyAsync(int userId, string code)
++        {
++            if (string.IsNullOrWhiteSpace(code))
++            {
++                throw new ArgumentException("Promosyon kodu boş olamaz.", nameof(code));
++            }
++
++            var cartItems = await _context.CartItems
++                .AsNoTracking()
++                .Where(c => c.UserId == userId)
++                .Include(c => c.Product)
++                .ToListAsync();
++
++            if (cartItems.Count == 0)
++            {
++                return Rejected("Sepet boş.", 0m);
++            }
++
++            decimal subtotal = cartItems.Sum(c => c.Product.Price * c.Quantity);
++
++            string normalizedCode = code.Trim();
++            if (!Rules.TryGetValue(normalizedCode, out var rule))
++            {
++                return Rejected("Geçersiz promosyon kodu.", subtotal);
++            }
++
++            bool flag = DateTime.UtcNow <= rule.ExpiresOnUtc && subtotal >= rule.MinSubtotal;
++            if (!flag)
++            {
++                return Rejected("Kod süresi dolmuş veya sepet tutarı yetersiz.", subtotal);
++            }
++
++            RedemptionCounts.TryGetValue(normalizedCode, out int redeemed);
++            if (redeemed >= rule.MaxRedemptions)
++            {
++                return Rejected("Kod kullanım limitine ulaştı.", subtotal);
++            }
++
++            decimal discount = subtotal * rule.Rate;
++            decimal payable = subtotal - discount;
++            discount = Math.Min(discount, MaxDiscountAmount);
++
++            RedemptionCounts[normalizedCode] = redeemed + 1;
++
++            return new DiscountResult(true, null, subtotal, discount, payable);
++        }
++
++        private static DiscountResult Rejected(string reason, decimal subtotal)
++        {
++            return new DiscountResult(false, reason, subtotal, 0m, subtotal);
++        }
++    }
++}

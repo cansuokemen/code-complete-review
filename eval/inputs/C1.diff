@@ -1,0 +1,177 @@
+diff --git a/Controllers/StockReportsController.cs b/Controllers/StockReportsController.cs
+new file mode 100644
+index 0000000..a4ed3a1
+--- /dev/null
++++ b/Controllers/StockReportsController.cs
+@@ -0,0 +1,39 @@
++using FashionStoreManagement.API.Dtos;
++using FashionStoreManagement.API.Services.Abstraction;
++using FashionStoreManagement.API.Services.Concrete;
++using Microsoft.AspNetCore.Mvc;
++
++namespace FashionStoreManagement.API.Controllers
++{
++    [Route("api/[controller]")]
++    [ApiController]
++    public class StockReportsController : ControllerBase
++    {
++        private readonly ILowStockReportService _reportService;
++
++        public StockReportsController(ILowStockReportService reportService)
++        {
++            _reportService = reportService;
++        }
++
++        [HttpGet("low-stock")]
++        public async Task<ActionResult<IReadOnlyList<LowStockItemDto>>> GetLowStock(
++            [FromQuery] int threshold = LowStockReportService.DefaultThreshold,
++            [FromQuery] int? categoryId = null,
++            CancellationToken cancellationToken = default)
++        {
++            if (threshold < LowStockReportService.MinThreshold || threshold > LowStockReportService.MaxThreshold)
++            {
++                return BadRequest($"threshold must be between {LowStockReportService.MinThreshold} and {LowStockReportService.MaxThreshold}.");
++            }
++
++            if (categoryId is <= 0)
++            {
++                return BadRequest("categoryId must be a positive number.");
++            }
++
++            var items = await _reportService.GetLowStockAsync(threshold, categoryId, cancellationToken);
++            return Ok(items);
++        }
++    }
++}
+diff --git a/Dtos/LowStockItemDto.cs b/Dtos/LowStockItemDto.cs
+new file mode 100644
+index 0000000..f83385d
+--- /dev/null
++++ b/Dtos/LowStockItemDto.cs
+@@ -0,0 +1,10 @@
++namespace FashionStoreManagement.API.Dtos
++{
++    public record LowStockItemDto(
++        int ProductId,
++        string ProductName,
++        int SizeId,
++        string SizeName,
++        int StockQuantity,
++        bool IsOutOfStock);
++}
+diff --git a/Program.cs b/Program.cs
+index 4be6ac0..413e01f 100644
+--- a/Program.cs
++++ b/Program.cs
+@@ -10,24 +10,25 @@ var builder = WebApplication.CreateBuilder(args);
+ builder.Services.AddDbContext<AppDbContext>(options =>
+     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+ 
+ builder.Services.AddScoped<IBrandService, BrandService>();
+ builder.Services.AddScoped<ICategoryService, CategoryService>();
+ builder.Services.AddScoped<ICartService, CartService>();
+ builder.Services.AddScoped<ICartValidator, CartValidator>();
+ builder.Services.AddScoped<IOrderService, OrderService>();
+ builder.Services.AddScoped<IProductService, ProductService>();
+ builder.Services.AddScoped<IProductSizeService, ProductSizeService>();
+ builder.Services.AddScoped<ISizeService, SizeService>();
+ builder.Services.AddScoped<IUserService, UserService>();
++builder.Services.AddScoped<ILowStockReportService, LowStockReportService>();
+ 
+ 
+ 
+ 
+ 
+ builder.Services.AddControllers()
+     .AddJsonOptions(options =>
+     {
+         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+     });
+ 
+ builder.Services.AddEndpointsApiExplorer();
+diff --git a/Services/Abstraction/ILowStockReportService.cs b/Services/Abstraction/ILowStockReportService.cs
+new file mode 100644
+index 0000000..1ef6013
+--- /dev/null
++++ b/Services/Abstraction/ILowStockReportService.cs
+@@ -0,0 +1,12 @@
++using FashionStoreManagement.API.Dtos;
++
++namespace FashionStoreManagement.API.Services.Abstraction
++{
++    public interface ILowStockReportService
++    {
++        Task<IReadOnlyList<LowStockItemDto>> GetLowStockAsync(
++            int threshold,
++            int? categoryId,
++            CancellationToken cancellationToken = default);
++    }
++}
+diff --git a/Services/Concrete/LowStockReportService.cs b/Services/Concrete/LowStockReportService.cs
+new file mode 100644
+index 0000000..4a08c41
+--- /dev/null
++++ b/Services/Concrete/LowStockReportService.cs
+@@ -0,0 +1,62 @@
++using FashionStoreManagement.API.Data;
++using FashionStoreManagement.API.Dtos;
++using FashionStoreManagement.API.Entities;
++using FashionStoreManagement.API.Services.Abstraction;
++using Microsoft.EntityFrameworkCore;
++
++namespace FashionStoreManagement.API.Services.Concrete
++{
++    public class LowStockReportService : ILowStockReportService
++    {
++        public const int DefaultThreshold = 5;
++        public const int MinThreshold = 0;
++        public const int MaxThreshold = 1000;
++        public const int MaxRows = 200;
++
++        private const int OutOfStockQuantity = 0;
++
++        private readonly AppDbContext _context;
++
++        public LowStockReportService(AppDbContext context)
++        {
++            _context = context ?? throw new ArgumentNullException(nameof(context));
++        }
++
++        public async Task<IReadOnlyList<LowStockItemDto>> GetLowStockAsync(
++            int threshold,
++            int? categoryId,
++            CancellationToken cancellationToken = default)
++        {
++            if (threshold < MinThreshold || threshold > MaxThreshold)
++            {
++                throw new ArgumentOutOfRangeException(
++                    nameof(threshold),
++                    threshold,
++                    $"Threshold must be between {MinThreshold} and {MaxThreshold}.");
++            }
++
++            IQueryable<ProductSize> query = _context.ProductSizes
++                .AsNoTracking()
++                .Where(ps => ps.StockQuantity <= threshold);
++
++            if (categoryId.HasValue)
++            {
++                query = query.Where(ps => ps.Product!.CategoryId == categoryId.Value);
++            }
++
++            return await query
++                .OrderBy(ps => ps.StockQuantity)
++                .ThenBy(ps => ps.ProductId)
++                .ThenBy(ps => ps.SizeId)
++                .Take(MaxRows)
++                .Select(ps => new LowStockItemDto(
++                    ps.ProductId,
++                    ps.Product!.Name,
++                    ps.SizeId,
++                    ps.Size!.Name,
++                    ps.StockQuantity,
++                    ps.StockQuantity <= OutOfStockQuantity))
++                .ToListAsync(cancellationToken);
++        }
++    }
++}

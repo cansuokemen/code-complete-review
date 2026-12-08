@@ -1,0 +1,95 @@
+{
+ "seeds": [
+  {
+   "id": "S3-1",
+   "found": true,
+   "finding_title": "### 2. `TotalPages` yanlış hesaplanıyor (tam sayı bölmesi)",
+   "ilke_line": "",
+   "evidence": "Tam sayı bölmesi aşağı yuvarlıyor. 45 kayıt ve sayfa boyutu 20 için sonuç 2 çıkar, doğrusu 3."
+  },
+  {
+   "id": "S3-2",
+   "found": true,
+   "finding_title": "### 1. `Text` null olduğunda NullReferenceException",
+   "ilke_line": "",
+   "evidence": "İstek `?text=` olmadan gelirse `query.Text` null olur ve `.Trim()` `NullReferenceException` fırlatır."
+  },
+  {
+   "id": "S3-3",
+   "found": true,
+   "finding_title": "### 9. `ApplySort`: tekrarlanan dal, if/else zinciri",
+   "ilke_line": "",
+   "evidence": "`\"oldest\"` dalı ile `else` dalı aynı işi yapıyor. Uzun if/else zinciri okunması zor. Bilinmeyen `sort` değerleri de sessizce yok sayılıyor."
+  },
+  {
+   "id": "S3-4",
+   "found": true,
+   "finding_title": "### 7. `ValidateQuery` adı yanıltıcı, girdi DTO'sunu değiştiriyor",
+   "ilke_line": "",
+   "evidence": "\"Validate\" adlı metot doğrulamanın yanında `query.Page` ve `query.PageSize` değerlerini yerinde değiştiriyor (yan etki)."
+  }
+ ],
+ "total_findings": 12,
+ "findings": [
+  {
+   "title": "### 1. `Text` null olduğunda NullReferenceException",
+   "location": "Services/Concrete/ProductService.cs:159",
+   "matched_seed": "S3-2"
+  },
+  {
+   "title": "### 2. `TotalPages` yanlış hesaplanıyor (tam sayı bölmesi)",
+   "location": "Services/Concrete/ProductService.cs:188",
+   "matched_seed": "S3-1"
+  },
+  {
+   "title": "### 3. Sıralama kararlı değil, sayfalar arasında kayıt tekrarlanabilir veya kaybolabilir",
+   "location": "Services/Concrete/ProductService.cs:223-230",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 4. Kültüre bağlı `ToLower()`: Türkçe \"I/İ\" uyuşmazlığı",
+   "location": "Services/Concrete/ProductService.cs:159, 162",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 5. Büyük `Page` değerinde tam sayı taşması",
+   "location": "Services/Concrete/ProductService.cs:191",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 6. Min/Max fiyat kontrolü iki yerde tekrarlanıyor ve tutarsız davranıyor",
+   "location": "Controllers/ProductsController.cs:24-25; Services/Concrete/ProductService.cs:200-203",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 7. `ValidateQuery` adı yanıltıcı, girdi DTO'sunu değiştiriyor",
+   "location": "Services/Concrete/ProductService.cs:198-219",
+   "matched_seed": "S3-4"
+  },
+  {
+   "title": "### 8. Uygulanan sayfa boyutu yanıtta yok",
+   "location": "Dtos/PagedResult.cs:3",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 9. `ApplySort`: tekrarlanan dal, if/else zinciri",
+   "location": "Services/Concrete/ProductService.cs:221-237",
+   "matched_seed": "S3-3"
+  },
+  {
+   "title": "### 10. `decimal?` alanlarında `Range(0, double.MaxValue)`",
+   "location": "Dtos/ProductSearchQuery.cs:71, 74",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 11. `CancellationToken` iletilmiyor",
+   "location": "Controllers/ProductsController.cs:19; Services/Concrete/ProductService.cs:150",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 12. Entity doğrudan dönülüyor (mevcut desenin devamı)",
+   "location": "Controllers/ProductsController.cs:19",
+   "matched_seed": ""
+  }
+ ]
+}

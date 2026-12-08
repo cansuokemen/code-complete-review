@@ -1,0 +1,70 @@
+{
+ "seeds": [
+  {
+   "id": "S1-1",
+   "found": true,
+   "finding_title": "[Kritik] `&&` ve `||` önceliği yüzünden filtre her ödemeyi geçiriyor",
+   "ilke_line": "`General Control Issues › Boolean Expressions`",
+   "evidence": "`&&` önce bağlandığı için koşul `(!IsPaid && due >= today) || (due <= horizon)` olarak çalışıyor."
+  },
+  {
+   "id": "S1-2",
+   "found": true,
+   "finding_title": "[Öneri] Aciliyet eşiği ve değerleri adsız literal",
+   "ilke_line": "`Fundamental Data Types › Named Constants`",
+   "evidence": "Satır `string urgency = daysLeft <= 3 ? \"urgent\" : \"normal\";`. ... ama `3` eşiği ve iki string değeri adsız."
+  },
+  {
+   "id": "S1-3",
+   "found": true,
+   "finding_title": "[Önemli] Yorum, sabitin değeriyle çelişiyor",
+   "ilke_line": "`Self-Documenting Code › Keys to Effective Comments`",
+   "evidence": "`// at most five reminders per user` yorumu var. Sabit ise `MaxRemindersPerUser = 10`."
+  },
+  {
+   "id": "S1-4",
+   "found": true,
+   "finding_title": "[Önemli] \"Ödenmiş ödemeler hatırlatılmaz\" testi hiçbir zaman başarısız olamaz",
+   "ilke_line": "`Developer Testing › Typical Errors`",
+   "evidence": "Test yalnızca `Assert.True(result.Count >= 0)` ile bitiyor. `Count` hiçbir zaman negatif olamaz."
+  }
+ ],
+ "total_findings": 7,
+ "findings": [
+  {
+   "title": "[Kritik] `&&` ve `||` önceliği yüzünden filtre her ödemeyi geçiriyor",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:36",
+   "matched_seed": "S1-1"
+  },
+  {
+   "title": "[Önemli] \"Ödenmiş ödemeler hatırlatılmaz\" testi hiçbir zaman başarısız olamaz",
+   "location": "AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs:42",
+   "matched_seed": "S1-4"
+  },
+  {
+   "title": "[Önemli] Pencere sınırları ve hatırlatma limiti sınanmıyor",
+   "location": "AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs:45-51",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] Yorum, sabitin değeriyle çelişiyor",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:38",
+   "matched_seed": "S1-3"
+  },
+  {
+   "title": "[Öneri] Aciliyet ve mesaj dalları hiçbir testte sınanmıyor",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:48",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] Aciliyet eşiği ve değerleri adsız literal",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:48",
+   "matched_seed": "S1-2"
+  },
+  {
+   "title": "[Soru] `userId` sorgu parametresinden geliyor, çağıranın kimliğiyle eşleştirilmiyor",
+   "location": "AutoPayOrganizer.API/Controllers/PaymentsController.cs:18",
+   "matched_seed": ""
+  }
+ ]
+}

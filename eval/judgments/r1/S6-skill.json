@@ -1,0 +1,65 @@
+{
+ "seeds": [
+  {
+   "id": "S6-1",
+   "found": true,
+   "finding_title": "[Kritik] `InsertManyAsync` beklenmiyor: yazma hatası yutuluyor, sonuç başarı bildiriyor",
+   "ilke_line": "`High-Quality Routines › Special Considerations in the Use of Functions`",
+   "evidence": "`_games.InsertManyAsync(accepted);` satırında `await` yok ve dönen `Task` atılıyor."
+  },
+  {
+   "id": "S6-2",
+   "found": false,
+   "finding_title": "",
+   "ilke_line": "",
+   "evidence": ""
+  },
+  {
+   "id": "S6-3",
+   "found": true,
+   "finding_title": "[Önemli] Parantezsiz `if` altında girinti, `name.Trim()` satırını koşula bağlıymış gibi gösteriyor",
+   "ilke_line": "`General Control Issues › Compound Statements (Blocks)`",
+   "evidence": "Altındaki `genre = DefaultGenre;` ile `name = name.Trim();` aynı girintide duruyor. Koşula yalnızca ilk satır bağlı."
+  },
+  {
+   "id": "S6-4",
+   "found": true,
+   "finding_title": "[Önemli] Veritabanına karşı tekrar kontrolü kapatılıp yorum olarak bırakılmış",
+   "ilke_line": "`Defensive Programming › Debugging Aids`",
+   "evidence": "`_games.Find(...)` ve `accepted.RemoveAll(...)` satırları yorum satırına alınmış."
+  }
+ ],
+ "total_findings": 6,
+ "findings": [
+  {
+   "title": "[Kritik] `InsertManyAsync` beklenmiyor: yazma hatası yutuluyor, sonuç başarı bildiriyor",
+   "location": "Services/GameService.cs:245",
+   "matched_seed": "S6-1"
+  },
+  {
+   "title": "[Önemli] Parantezsiz `if` altında girinti, `name.Trim()` satırını koşula bağlıymış gibi gösteriyor",
+   "location": "Services/GameService.cs:221-223",
+   "matched_seed": "S6-3"
+  },
+  {
+   "title": "[Önemli] Veritabanına karşı tekrar kontrolü kapatılıp yorum olarak bırakılmış",
+   "location": "Services/GameService.cs:240-241",
+   "matched_seed": "S6-4"
+  },
+  {
+   "title": "[Önemli] `Split(',')` virgüllü alanları kesiyor, fazla alanlar sessizce atılıyor",
+   "location": "Services/GameService.cs:212",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] Ham satır ayrıştırma ile kalıcılık aynı routine'de",
+   "location": "Services/GameService.cs:204-238",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Soru] Tür alanı yoksa hata, boşsa varsayılan: bilinçli mi?",
+   "location": "Services/GameService.cs:213-216",
+   "matched_seed": ""
+  }
+ ]
+}

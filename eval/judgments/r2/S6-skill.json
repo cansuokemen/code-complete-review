@@ -1,0 +1,55 @@
+{
+ "seeds": [
+  {
+   "id": "S6-1",
+   "found": true,
+   "finding_title": "[Kritik] `InsertManyAsync` await edilmiyor, kayıtlar yazılmadan başarı dönüyor",
+   "ilke_line": "`High-Quality Routines › Special Considerations in the Use of Functions`",
+   "evidence": "`_games.InsertManyAsync(accepted);` satırında dönen `Task` ne await ediliyor ne de bir yere atanıyor."
+  },
+  {
+   "id": "S6-2",
+   "found": false,
+   "finding_title": "",
+   "ilke_line": "",
+   "evidence": ""
+  },
+  {
+   "id": "S6-3",
+   "found": true,
+   "finding_title": "[Önemli] Parantezsiz `if` altında girintiyle yanıltan satır",
+   "ilke_line": "`General Control Issues › Compound Statements (Blocks)`",
+   "evidence": "`name = name.Trim();` her satırda çalışıyor ama `if` gövdesinin parçasıymış gibi girintilenmiş."
+  },
+  {
+   "id": "S6-4",
+   "found": true,
+   "finding_title": "[Önemli] Mevcut kayıtlarla tekrar kontrolü yorum satırına alınıp bırakılmış",
+   "ilke_line": "`Self-Documenting Code › Keys to Effective Comments`",
+   "evidence": "Veritabanında zaten var olan adları eleyecek iki satır (`existing` sorgusu ve `RemoveAll`) yorum olarak duruyor."
+  }
+ ],
+ "total_findings": 4,
+ "findings": [
+  {
+   "title": "[Kritik] `InsertManyAsync` await edilmiyor, kayıtlar yazılmadan başarı dönüyor",
+   "location": "Services/GameService.cs:245",
+   "matched_seed": "S6-1"
+  },
+  {
+   "title": "[Önemli] Parantezsiz `if` altında girintiyle yanıltan satır",
+   "location": "Services/GameService.cs:221-223",
+   "matched_seed": "S6-3"
+  },
+  {
+   "title": "[Önemli] Mevcut kayıtlarla tekrar kontrolü yorum satırına alınıp bırakılmış",
+   "location": "Services/GameService.cs:240-241",
+   "matched_seed": "S6-4"
+  },
+  {
+   "title": "[Önemli] Fazla alan içeren satır sessizce kesiliyor ya da alanlar kayıyor",
+   "location": "Services/GameService.cs:212",
+   "matched_seed": ""
+  }
+ ]
+}

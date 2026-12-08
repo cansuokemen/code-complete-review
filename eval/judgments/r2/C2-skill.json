@@ -1,0 +1,16 @@
+{
+ "seeds": [],
+ "total_findings": 2,
+ "findings": [
+  {
+   "title": "[Önemli] Her istekte tüm `Games` koleksiyonu belleğe çekilip orada filtreleniyor",
+   "location": "Services/GenreStatsService.cs:52",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] Aynı tür, liste ucunda ve tekil uçta farklı yazımla dönebilir",
+   "location": "Services/GenreStatsService.cs:25-26",
+   "matched_seed": ""
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+[
+  {
+    "id": "S6-1",
+    "file": "Services/GameService.cs",
+    "lines": "244-246",
+    "defect": "InsertManyAsync is not awaited. The method returns an Imported count as if the insert succeeded while it may still be running or have failed (connection error, duplicate key); exceptions are unobserved and a following read may not see the games.",
+    "class": "bug",
+    "headings": [
+      "8.3",
+      "8.4"
+    ]
+  },
+  {
+    "id": "S6-2",
+    "file": "Services/GameService.cs",
+    "lines": "212-236",
+    "defect": "CSV fields are accessed through bare positional indexes parts[0]..parts[3] with no names or typed row, so the file-format knowledge is scattered as magic numbers across the method.",
+    "class": "quality",
+    "headings": [
+      "34.6",
+      "12.7",
+      "12.8"
+    ]
+  },
+  {
+    "id": "S6-3",
+    "file": "Services/GameService.cs",
+    "lines": "221-223",
+    "defect": "Layout is misleading: 'name = name.Trim();' is indented like the body of the braceless if although it runs unconditionally. Readers (and later edits) will misread which statement is guarded.",
+    "class": "quality",
+    "headings": [
+      "31.4",
+      "19.2",
+      "31.1"
+    ]
+  },
+  {
+    "id": "S6-4",
+    "file": "Services/GameService.cs",
+    "lines": "240-241",
+    "defect": "Commented-out code (a duplicate-against-database check) is left in the method, leaving unclear whether duplicates in the database are intended to be allowed and cluttering the routine.",
+    "class": "quality",
+    "headings": [
+      "32.3",
+      "24.2"
+    ]
+  }
+]

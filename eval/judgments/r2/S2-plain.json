@@ -1,0 +1,120 @@
+{
+ "seeds": [
+  {
+   "id": "S2-1",
+   "found": true,
+   "finding_title": "### 3. `Amount` kültüre bağlı biçimleniyor; Türkçe gibi kültürlerde CSV bozuluyor",
+   "ilke_line": "",
+   "evidence": "`ToString(\"0.00\")` mevcut kültürü kullanıyor. `tr-TR` (ya da `de-DE` vb.) altında `12.50` değeri `12,50` olarak yazılıyor."
+  },
+  {
+   "id": "S2-2",
+   "found": true,
+   "finding_title": "### 1. Her hata yutuluyor ve kullanıcıya \"boş ama başarılı\" bir CSV dönüyor",
+   "ilke_line": "",
+   "evidence": "Repository'den gelen her istisna (DB bağlantı hatası, timeout, mapping hatası) sessizce yutuluyor. Kullanıcıya `200 OK` ile yalnız başlık satırı dönüyor."
+  },
+  {
+   "id": "S2-3",
+   "found": true,
+   "finding_title": "### 10. İç içe `if` blokları okunabilirliği düşürüyor",
+   "ilke_line": "",
+   "evidence": "Ayrıca `builder` ve `grandTotal` değişkenleri, kullanıldıkları yerden çok önce tanımlanmış. Bu tanımları kullanıldıkları yere yaklaştırın."
+  },
+  {
+   "id": "S2-4",
+   "found": true,
+   "finding_title": "### 10. İç içe `if` blokları okunabilirliği düşürüyor",
+   "ilke_line": "",
+   "evidence": "Üç seviye iç içe `if` var. Tek bir `Where` ifadesi ya da guard'lı `continue` kullanmak daha okunur olur."
+  }
+ ],
+ "total_findings": 17,
+ "findings": [
+  {
+   "title": "### 1. Her hata yutuluyor ve kullanıcıya \"boş ama başarılı\" bir CSV dönüyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:39-42",
+   "matched_seed": "S2-2"
+  },
+  {
+   "title": "### 2. Yetkilendirme yok; herhangi biri herhangi bir kullanıcının giderlerini indirebilir (IDOR)",
+   "location": "AutoPayOrganizer.API/Controllers/ExpensesController.cs:18-26",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 3. `Amount` kültüre bağlı biçimleniyor; Türkçe gibi kültürlerde CSV bozuluyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:56",
+   "matched_seed": "S2-1"
+  },
+  {
+   "title": "### 4. Kullanıcının tüm giderleri belleğe çekilip filtreleme bellekte yapılıyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:38, 45-61",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 5. `DateTime.Kind` doğrulanmıyor; UTC olmayan değerler yanlış sonuç veriyor",
+   "location": "AutoPayOrganizer.API/Controllers/ExpensesController.cs:27-28",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 6. Bitiş tarihi dışlayıcı (`< toUtc`), ama controller bunu belirtmiyor; `from == to` her zaman boş sonuç veriyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:52",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 7. CSV/formül enjeksiyonu",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:67-71",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 8. `Category` null ise `NullReferenceException` oluşur",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:69",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 9. \"Total\" satırı CSV şemasını bozuyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:63",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 10. İç içe `if` blokları okunabilirliği düşürüyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:48-61",
+   "matched_seed": "S2-4"
+  },
+  {
+   "title": "### 11. Boş `category` değeri hiçbir kaydı eşleştirmiyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:54",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 12. UTF-8 BOM yok; Excel Türkçe karakterleri bozuk gösterir",
+   "location": "AutoPayOrganizer.API/Controllers/ExpensesController.cs:43",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 13. Doğrulama hem controller'da hem serviste tekrarlanıyor",
+   "location": "ExpensesController.cs:32-40",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 14. Repository'de kullanılmayan ve tutarsız metotlar var",
+   "location": "AutoPayOrganizer.API/Repositories/ExpenseRepository.cs:25-52",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 15. Arayüzlerin yerleşimi tutarsız",
+   "location": "AutoPayOrganizer.API/Services/IExpenseExportService.cs",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 16. (Bu diff'ten önce de vardı) `Program.cs`'te tekrar eden `connectionString`",
+   "location": "AutoPayOrganizer.API/Program.cs:14, 18",
+   "matched_seed": ""
+  },
+  {
+   "title": "### 17. Test yok",
+   "location": "",
+   "matched_seed": ""
+  }
+ ]
+}

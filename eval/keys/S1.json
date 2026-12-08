@@ -1,0 +1,46 @@
+[
+  {
+    "id": "S1-1",
+    "file": "AutoPayOrganizer.API/Services/PaymentReminderService.cs",
+    "lines": "36-36",
+    "defect": "The Where predicate mixes && and || without parentheses: '!IsPaid && Date >= today || Date <= horizon'. Any payment due on or before the horizon passes, including payments already paid and long-overdue ones, so users get reminders for paid bills.",
+    "class": "bug",
+    "headings": [
+      "19.1"
+    ]
+  },
+  {
+    "id": "S1-2",
+    "file": "AutoPayOrganizer.API/Services/PaymentReminderService.cs",
+    "lines": "48-48",
+    "defect": "The urgency threshold 3 is an unnamed literal, and the controller independently uses a literal 3 as the default look-ahead window (PaymentsController line 18). Two unrelated meanings share one number and can drift apart; neither is a named constant.",
+    "class": "quality",
+    "headings": [
+      "12.7",
+      "12.1"
+    ]
+  },
+  {
+    "id": "S1-3",
+    "file": "AutoPayOrganizer.API/Services/PaymentReminderService.cs",
+    "lines": "38-39",
+    "defect": "The comment says at most five reminders are kept, but the limit constant is 10, so the comment contradicts the code and will mislead maintainers.",
+    "class": "quality",
+    "headings": [
+      "32.4",
+      "32.3"
+    ]
+  },
+  {
+    "id": "S1-4",
+    "file": "AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs",
+    "lines": "36-43",
+    "defect": "PaidPayments_AreNotReminded only asserts 'result.Count >= 0', which is always true. The test can never fail, so the claimed exclusion of paid payments is unverified (and it masks the filter defect).",
+    "class": "quality",
+    "headings": [
+      "22.2",
+      "22.1",
+      "22.3"
+    ]
+  }
+]

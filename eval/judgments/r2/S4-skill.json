@@ -1,0 +1,90 @@
+{
+ "seeds": [
+  {
+   "id": "S4-1",
+   "found": true,
+   "finding_title": "[Kritik] `discount` iki anlam taşıyor, `payable` tavansız değerle hesaplanıyor",
+   "ilke_line": "`General Issues in Using Variables › Using Each Variable for Exactly One Purpose`",
+   "evidence": "Aynı değişken önce ham indirimi, sonra tavanlı indirimi tutuyor ve `payable` ham değerle hesaplanıyor."
+  },
+  {
+   "id": "S4-2",
+   "found": true,
+   "finding_title": "[Kritik] Static `RedemptionCounts` kilitsiz paylaşılıyor, kontrol ile artırım arasında yarış var",
+   "ilke_line": "`Unusual Data Types › Global Data`",
+   "evidence": "`Dictionary` eşzamanlı yazmaya dayanıklı değil. Aynı anda gelen iki yazma iç yapıyı bozabilir... `SUMMER25` 250 limitini aşar."
+  },
+  {
+   "id": "S4-3",
+   "found": true,
+   "finding_title": "[Önemli] `Rules`, servisin değiştirilebilir iç sözlüğünü arayüzden dışarı açıyor",
+   "ilke_line": "`Working Classes › Good Class Interfaces`",
+   "evidence": "Arayüzü kullanan her kod `Rules.Add`, `Rules.Remove` ya da `Rules[\"X\"] = ...` çağırabilir... Servis kendi kural kümesini koruyamıyor."
+  },
+  {
+   "id": "S4-4",
+   "found": true,
+   "finding_title": "[Öneri] `flag` adı koşulun ne sorduğunu söylemiyor",
+   "ilke_line": "`The Power of Variable Names › Naming Specific Types of Data`",
+   "evidence": "`!flag` dalını okuyan biri neyin yanlış olduğunu anlamak için bir önceki satırdaki ifadeyi çözmek zorunda kalıyor."
+  }
+ ],
+ "total_findings": 11,
+ "findings": [
+  {
+   "title": "[Kritik] `discount` iki anlam taşıyor, `payable` tavansız değerle hesaplanıyor",
+   "location": "Services/Concrete/DiscountService.cs:65-67",
+   "matched_seed": "S4-1"
+  },
+  {
+   "title": "[Kritik] Static `RedemptionCounts` kilitsiz paylaşılıyor, kontrol ile artırım arasında yarış var",
+   "location": "Services/Concrete/DiscountService.cs:12",
+   "matched_seed": "S4-2"
+  },
+  {
+   "title": "[Önemli] `Rules`, servisin değiştirilebilir iç sözlüğünü arayüzden dışarı açıyor",
+   "location": "Services/Abstraction/IDiscountService.cs:9",
+   "matched_seed": "S4-3"
+  },
+  {
+   "title": "[Önemli] Kullanım limiti yalnızca süreç belleğinde tutuluyor",
+   "location": "Services/Concrete/DiscountService.cs:12",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] \"Kod aktif mi\" kararı iki yerde, farklı sınırla yazılmış",
+   "location": "Controllers/DiscountsController.cs:23",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] Kampanya kuralları ve indirim tavanı koda gömülü",
+   "location": "Services/Concrete/DiscountService.cs:10",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] `flag` adı koşulun ne sorduğunu söylemiyor",
+   "location": "Services/Concrete/DiscountService.cs:53-54",
+   "matched_seed": "S4-4"
+  },
+  {
+   "title": "[Öneri] `int UserId` üzerindeki `[Required]` hiçbir zaman başarısız olmuyor",
+   "location": "Dtos/DiscountApplyRequest.cs:7-8",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] `[ApiController]` varken elle yazılmış `ModelState` kontrolü hiç çalışmıyor",
+   "location": "Controllers/DiscountsController.cs:32-33",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Kritik] Kullanım her `apply` çağrısında sayılıyor, siparişe ya da kullanıcıya bağlı değil",
+   "location": "Services/Concrete/DiscountService.cs:69",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] `UserId` istek gövdesinden alınıyor, kodlar kimlik sorulmadan listeleniyor",
+   "location": "Controllers/DiscountsController.cs:18-27",
+   "matched_seed": ""
+  }
+ ]
+}

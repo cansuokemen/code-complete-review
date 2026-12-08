@@ -1,0 +1,76 @@
+{
+ "seeds": [],
+ "total_findings": 14,
+ "findings": [
+  {
+   "title": "Her istekte tüm koleksiyon belleğe çekiliyor; filtre ve gruplama veritabanında yapılmıyor",
+   "location": "Services/GenreStatsService.cs:144-150",
+   "matched_seed": ""
+  },
+  {
+   "title": "Dönen Genre adının yazımı tutarsız ve kullanıcı girdisine bağlı",
+   "location": "Services/GenreStatsService.cs:120-121",
+   "matched_seed": ""
+  },
+  {
+   "title": "AverageRating hesabının anlamı belirsiz ve muhtemelen yanıltıcı",
+   "location": "Services/GenreStatsService.cs:154-158",
+   "matched_seed": ""
+  },
+  {
+   "title": "Koleksiyon adı sabit kodlanmış (\"Games\")",
+   "location": "Services/GenreStatsService.cs:112",
+   "matched_seed": ""
+  },
+  {
+   "title": "\"Unspecified\" gerçek bir genre adıyla çakışıyor",
+   "location": "Services/GenreStatsService.cs:103",
+   "matched_seed": ""
+  },
+  {
+   "title": "/ içeren genre'ler tekil endpoint'ten sorgulanamıyor",
+   "location": "Controllers/GenreStatsController.cs:32",
+   "matched_seed": ""
+  },
+  {
+   "title": "Action dönüş tipleri Swagger şemasını gizliyor",
+   "location": "Controllers/GenreStatsController.cs:26",
+   "matched_seed": ""
+  },
+  {
+   "title": "Hata yanıtları düz string; ProblemDetails formatıyla tutarsız",
+   "location": "Controllers/GenreStatsController.cs:37",
+   "matched_seed": ""
+  },
+  {
+   "title": "Uzunluk doğrulaması trim öncesi değere uygulanıyor",
+   "location": "Controllers/GenreStatsController.cs:35",
+   "matched_seed": ""
+  },
+  {
+   "title": "Somut sınıfa bağımlılık",
+   "location": "Controllers/GenreStatsController.cs:18-23",
+   "matched_seed": ""
+  },
+  {
+   "title": "Math.Round varsayılan olarak banker's rounding yapıyor",
+   "location": "Services/GenreStatsService.cs:158",
+   "matched_seed": ""
+  },
+  {
+   "title": "Test yok",
+   "location": "Diff geneli",
+   "matched_seed": ""
+  },
+  {
+   "title": "Tip uyumu (doğrulanamadı)",
+   "location": "Services/GenreStatsService.cs",
+   "matched_seed": ""
+  },
+  {
+   "title": "Projeksiyon çevirisi (doğrulanamadı)",
+   "location": "Services/GenreStatsService.cs",
+   "matched_seed": ""
+  }
+ ]
+}

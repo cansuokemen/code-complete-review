@@ -1,0 +1,242 @@
+diff --git a/Controllers/GamesController.cs b/Controllers/GamesController.cs
+index b7d4e45..c7296a6 100644
+--- a/Controllers/GamesController.cs
++++ b/Controllers/GamesController.cs
+@@ -1,22 +1,27 @@
+ ﻿using Microsoft.AspNetCore.Mvc;
+ using GameDeliveryPaaS.API.Services;
+ using GameDeliveryPaaS.API.Models;
+ 
+ namespace GameDeliveryPaaS.API.Controllers
+ {
+     [ApiController]
+     [Route("api/[controller]")]
+     public class GamesController : ControllerBase
+     {
++        private const int DefaultPageSize = 20;
++        private const int MaxPageSize = 100;
++        private const int DefaultListCount = 10;
++        private const int MaxListCount = 50;
++
+         private readonly GameService _gameService;
+         private readonly UserService _userService;
+ 
+         public GamesController(GameService gameService, UserService userService)
+         {
+             _gameService = gameService;
+             _userService = userService;
+         }
+ 
+         [HttpPost]
+         public async Task<IActionResult> CreateGame([FromBody] Game newGame)
+         {
+@@ -41,24 +46,67 @@ namespace GameDeliveryPaaS.API.Controllers
+             {
+                 return NotFound($"Game with ID {id} not found.");
+             }
+ 
+             return NoContent();
+         }
+         [HttpGet]
+         public async Task<IActionResult> GetAllGames()
+         {
+             var games = await _gameService.GetAllGamesAsync();
+             return Ok(games);
+         }
++        [HttpGet("search")]
++        public async Task<IActionResult> SearchGames(
++            [FromQuery] string? name,
++            [FromQuery] string? genre,
++            [FromQuery] double? minRating,
++            [FromQuery] bool onlyFeedbackEnabled = false,
++            [FromQuery] bool sortByRating = false,
++            [FromQuery] bool descending = true,
++            [FromQuery] int page = 1,
++            [FromQuery] int pageSize = DefaultPageSize)
++        {
++            if (page < 1 || pageSize < 1 || pageSize > MaxPageSize)
++            {
++                return BadRequest($"page must be positive and pageSize must be between 1 and {MaxPageSize}.");
++            }
++
++            var games = await _gameService.SearchGamesAsync(
++                name, genre, minRating, onlyFeedbackEnabled, sortByRating, descending, page, pageSize);
++            return Ok(games);
++        }
++
++        [HttpGet("top-rated")]
++        public async Task<IActionResult> GetTopRated([FromQuery] int count = DefaultListCount)
++        {
++            if (count < 1 || count > MaxListCount)
++            {
++                return BadRequest($"count must be between 1 and {MaxListCount}.");
++            }
++
++            return Ok(await _gameService.GetTopRatedAsync(count));
++        }
++
++        [HttpGet("most-played")]
++        public async Task<IActionResult> GetMostPlayed([FromQuery] int count = DefaultListCount)
++        {
++            if (count < 1 || count > MaxListCount)
++            {
++                return BadRequest($"count must be between 1 and {MaxListCount}.");
++            }
++
++            return Ok(await _gameService.GetMostPlayedAsync(count));
++        }
++
+         [HttpGet("{id}")]
+         public async Task<IActionResult> GetGameById(string id)
+         {
+             var game = await _gameService.GetGameByIdAsync(id);
+             if (game == null)
+             {
+                 return NotFound($"Game with ID {id} not found.");
+             }
+ 
+             return Ok(game);
+         }
+         [HttpPut("{id}")]
+diff --git a/Models/GameSummaryDto.cs b/Models/GameSummaryDto.cs
+new file mode 100644
+index 0000000..814b4f1
+--- /dev/null
++++ b/Models/GameSummaryDto.cs
+@@ -0,0 +1,11 @@
++namespace GameDeliveryPaaS.API.Models
++{
++    public class GameSummaryDto
++    {
++        public string? Id { get; set; }
++        public string? Name { get; set; }
++        public string? Genre { get; set; }
++        public double AverageRating { get; set; }
++        public int TotalPlayTime { get; set; }
++    }
++}
+diff --git a/Services/GameService.cs b/Services/GameService.cs
+index e59d013..2b49d23 100644
+--- a/Services/GameService.cs
++++ b/Services/GameService.cs
+@@ -181,14 +181,120 @@ namespace GameDeliveryPaaS.API.Services
+                 PlayedUsers = game.PlayedUsers,
+                 Description = game.Description
+             };
+         }
+         public async Task<Game?> GetByIdAsync(string id)
+         {
+             return await _games.Find(g => g.Id == id).FirstOrDefaultAsync();
+         }
+         public async Task UpdateAsync(string id, Game updatedGame)
+         {
+             await _games.ReplaceOneAsync(g => g.Id == id, updatedGame);
+         }
++
++        public async Task<List<GameSummaryDto>> SearchGamesAsync(
++            string? name,
++            string? genre,
++            double? minRating,
++            bool onlyFeedbackEnabled,
++            bool sortByRating,
++            bool descending,
++            int page,
++            int pageSize)
++        {
++            var filter = Builders<Game>.Filter.Empty;
++
++            if (!string.IsNullOrWhiteSpace(genre))
++            {
++                filter &= Builders<Game>.Filter.Eq(g => g.Genre, genre);
++            }
++
++            if (minRating.HasValue)
++            {
++                filter &= Builders<Game>.Filter.Gte(g => g.AverageRating, minRating.Value);
++            }
++
++            if (onlyFeedbackEnabled)
++            {
++                filter &= Builders<Game>.Filter.Eq(g => g.IsFeedbackEnabled, true);
++            }
++
++            var games = await _games.Find(filter).ToListAsync();
++
++            if (!string.IsNullOrWhiteSpace(name))
++            {
++                games = games
++                    .Where(g => g.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
++                    .ToList();
++            }
++
++            IEnumerable<Game> ordered;
++            if (sortByRating)
++            {
++                ordered = descending
++                    ? games.OrderByDescending(g => g.AverageRating)
++                    : games.OrderBy(g => g.AverageRating);
++            }
++            else
++            {
++                ordered = games.OrderBy(g => g.Name);
++            }
++
++            return ordered
++                .Skip((page - 1) * pageSize)
++                .Take(pageSize)
++                .Select(ToSummary)
++                .ToList();
++        }
++
++        public async Task<List<GameSummaryDto>> GetTopRatedAsync(int count)
++        {
++            var games = await _games.Find(_ => true).ToListAsync();
++
++            var top = new List<Game>();
++            var remaining = new List<Game>(games);
++            for (int round = 0; round < count && remaining.Count > 0; round++)
++            {
++                int bestIndex = 0;
++                for (int i = 1; i < remaining.Count; i++)
++                {
++                    if (remaining[i].AverageRating > remaining[bestIndex].AverageRating)
++                    {
++                        bestIndex = i;
++                    }
++                }
++
++                top.Add(remaining[bestIndex]);
++                remaining.RemoveAt(bestIndex);
++            }
++
++            return top.Select(ToSummary).ToList();
++        }
++
++        public async Task<List<GameSummaryDto>> GetMostPlayedAsync(int count)
++        {
++            var games = await _games.Find(_ => true).ToListAsync();
++            var ordered = games.OrderByDescending(g => g.TotalPlayTime).ToList();
++
++            int limit = Math.Min(count, ordered.Count);
++            var result = new List<GameSummaryDto>();
++            for (int i = 0; i <= limit; i++)
++            {
++                result.Add(ToSummary(ordered[i]));
++            }
++
++            return result;
++        }
++
++        private static GameSummaryDto ToSummary(Game game)
++        {
++            return new GameSummaryDto
++            {
++                Id = game.Id,
++                Name = game.Name,
++                Genre = game.Genre,
++                AverageRating = game.AverageRating,
++                TotalPlayTime = game.TotalPlayTime
++            };
++        }
+     }
+ }

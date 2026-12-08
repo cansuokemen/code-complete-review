@@ -1,0 +1,46 @@
+[
+  {
+    "id": "S3-1",
+    "file": "Services/Concrete/ProductService.cs",
+    "lines": "122-122",
+    "defect": "totalPages is computed with integer division (totalCount / PageSize), which drops the last partial page: 45 items with page size 20 reports 2 pages instead of 3, and 19 items report 0 pages.",
+    "class": "bug",
+    "headings": [
+      "12.2",
+      "12.1"
+    ]
+  },
+  {
+    "id": "S3-2",
+    "file": "Services/Concrete/ProductService.cs",
+    "lines": "93-93",
+    "defect": "query.Text is optional and comes from the query string but Trim() is called on it without a null check; a request without 'text' throws NullReferenceException (HTTP 500). The emptiness check on the next line is too late.",
+    "class": "bug",
+    "headings": [
+      "8.1"
+    ]
+  },
+  {
+    "id": "S3-3",
+    "file": "Services/Concrete/ProductService.cs",
+    "lines": "157-170",
+    "defect": "Sort selection is a six-way if/else chain on string literals whose final else duplicates the 'oldest' branch. Unknown values silently fall through, and adding or changing a sort option means editing control flow; a lookup table keyed by sort name would be shorter and data-driven.",
+    "class": "quality",
+    "headings": [
+      "18.1",
+      "15.1",
+      "18.2"
+    ]
+  },
+  {
+    "id": "S3-4",
+    "file": "Services/Concrete/ProductService.cs",
+    "lines": "132-153",
+    "defect": "ValidateQuery sounds like a read-only check but silently mutates the caller's query object (resets Page, clamps PageSize) and only throws for the price range. The name hides side effects that the caller relies on.",
+    "class": "quality",
+    "headings": [
+      "7.3",
+      "7.5"
+    ]
+  }
+]

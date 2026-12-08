@@ -1,0 +1,21 @@
+{
+ "seeds": [],
+ "total_findings": 3,
+ "findings": [
+  {
+   "title": "[Önemli] Koleksiyonun tamamı her istekte belleğe yükleniyor",
+   "location": "Services/GenreStatsService.cs:52",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] Tür adının yazımı uca ve veri sırasına göre değişiyor",
+   "location": "Services/GenreStatsService.cs:46",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Soru] `AverageRating == 0` gerçekten \"puansız\" mı demek?",
+   "location": "Services/GenreStatsService.cs:59",
+   "matched_seed": ""
+  }
+ ]
+}

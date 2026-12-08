@@ -1,0 +1,80 @@
+{
+ "seeds": [
+  {
+   "id": "S3-1",
+   "found": true,
+   "finding_title": "[Kritik] `TotalPages` yukarı yuvarlanmıyor",
+   "ilke_line": "`Fundamental Data Types › Numbers in General`",
+   "evidence": "`int totalPages = totalCount / query.PageSize;` 45 kayıt ve `PageSize = 20` için doğru sonuç 3, ama 2 dönüyor."
+  },
+  {
+   "id": "S3-2",
+   "found": true,
+   "finding_title": "[Kritik] `Text` verilmeyen her aramada NullReferenceException",
+   "ilke_line": "`Defensive Programming › Protecting Your Program from Invalid Inputs`",
+   "evidence": "`SearchAsync` ise null kontrolü yapmadan `string text = query.Text.Trim().ToLower();` çağırıyor."
+  },
+  {
+   "id": "S3-3",
+   "found": true,
+   "finding_title": "[Öneri] `ApplySort` altı kollu bir eşleme zinciri; tanınmayan değer sessizce varsayılana düşüyor",
+   "ilke_line": "`Table-Driven Methods › General Considerations in Using Table-Driven Methods`",
+   "evidence": "`\"oldest\"` dalı (167-168) ile son `else` (169-170) aynı ifadeyi döndürüyor. ... Eşlemeyi statik bir tabloya taşı."
+  },
+  {
+   "id": "S3-4",
+   "found": true,
+   "finding_title": "[Önemli] `ValidateQuery` adı doğrulama diyor, ama girdiyi yerinde değiştiriyor",
+   "ilke_line": "`High-Quality Routines › Good Routine Names`",
+   "evidence": "`ValidateQuery(query);` satırını okuyan kişi bunu salt okunur bir kontrol sanır."
+  }
+ ],
+ "total_findings": 9,
+ "findings": [
+  {
+   "title": "[Kritik] `Text` verilmeyen her aramada NullReferenceException",
+   "location": "Services/Concrete/ProductService.cs:93",
+   "matched_seed": "S3-2"
+  },
+  {
+   "title": "[Kritik] `TotalPages` yukarı yuvarlanmıyor",
+   "location": "Services/Concrete/ProductService.cs:122",
+   "matched_seed": "S3-1"
+  },
+  {
+   "title": "[Önemli] Arama metni kültüre bağlı `ToLower()` ile küçültülüyor",
+   "location": "Services/Concrete/ProductService.cs:93",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] Büyük `Page` değerinde `Skip` hesabı int taşması yapıyor",
+   "location": "Services/Concrete/ProductService.cs:125",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] Fiyat aralığı doğrulaması iki katmanda ve iki farklı tepkiyle yazılmış",
+   "location": "Controllers/ProductsController.cs:32-33",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] `ValidateQuery` adı doğrulama diyor, ama girdiyi yerinde değiştiriyor",
+   "location": "Services/Concrete/ProductService.cs:132-153",
+   "matched_seed": "S3-4"
+  },
+  {
+   "title": "[Önemli] Varsayılan sayfa boyutu iki yerde ayrı literal olarak tanımlı",
+   "location": "Dtos/ProductSearchQuery.cs:23",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] `ApplySort` altı kollu bir eşleme zinciri; tanınmayan değer sessizce varsayılana düşüyor",
+   "location": "Services/Concrete/ProductService.cs:157-170",
+   "matched_seed": "S3-3"
+  },
+  {
+   "title": "[Önemli] Eşit değerli sıralamada sayfalama deterministik değil",
+   "location": "Services/Concrete/ProductService.cs:157-166",
+   "matched_seed": ""
+  }
+ ]
+}

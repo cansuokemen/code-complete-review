@@ -1,0 +1,70 @@
+{
+ "seeds": [
+  {
+   "id": "S1-1",
+   "found": true,
+   "finding_title": "[Kritik] Filtredeki `&&`/`||` önceliği yanlış kayıtları seçiyor",
+   "ilke_line": "`General Control Issues › Boolean Expressions`",
+   "evidence": "C# önceliğine göre bu ifade `(!IsPaid && Due >= today) || (Due <= horizon)` olarak çalışıyor."
+  },
+  {
+   "id": "S1-2",
+   "found": true,
+   "finding_title": "[Öneri] Aciliyet eşiği ve değerleri adsız literal",
+   "ilke_line": "`Fundamental Data Types › Named Constants`",
+   "evidence": "controller'daki `days = 3` varsayılanı (`PaymentsController.cs:18`) aynı sayı ama farklı bir anlam taşıyor. Birini değiştiren, ötekini de aynı şey sanabilir."
+  },
+  {
+   "id": "S1-3",
+   "found": true,
+   "finding_title": "[Önemli] Yorum, `Take` sınırını yanlış söylüyor",
+   "ilke_line": "`Self-Documenting Code › Keys to Effective Comments`",
+   "evidence": "`.Take(MaxRemindersPerUser)` satırının üstünde `// at most five reminders per user` yazıyor. 12. satırdaki tanım ise `MaxRemindersPerUser = 10`."
+  },
+  {
+   "id": "S1-4",
+   "found": true,
+   "finding_title": "[Önemli] `PaidPayments_AreNotReminded` testi hiç başarısız olamıyor",
+   "ilke_line": "`Developer Testing › Typical Errors`",
+   "evidence": "yalnızca `Assert.True(result.Count >= 0)` kontrolünü yapıyor. `Count` hiçbir zaman negatif olamaz, bu yüzden assert her durumda geçer."
+  }
+ ],
+ "total_findings": 7,
+ "findings": [
+  {
+   "title": "[Kritik] Filtredeki `&&`/`||` önceliği yanlış kayıtları seçiyor",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:36",
+   "matched_seed": "S1-1"
+  },
+  {
+   "title": "[Önemli] `PaidPayments_AreNotReminded` testi hiç başarısız olamıyor",
+   "location": "AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs:42",
+   "matched_seed": "S1-4"
+  },
+  {
+   "title": "[Önemli] Pencere filtresi, gecikmiş ödeme, aciliyet ve sonuç sınırı testlerde karşılık bulmuyor",
+   "location": "AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs:13-51",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] Yorum, `Take` sınırını yanlış söylüyor",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:38",
+   "matched_seed": "S1-3"
+  },
+  {
+   "title": "[Öneri] Aciliyet eşiği ve değerleri adsız literal",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:48",
+   "matched_seed": "S1-2"
+  },
+  {
+   "title": "[Öneri] `daysAhead` doğrulamasının sınırları sınanmıyor",
+   "location": "AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs:46-51",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Soru] `userId` sorgu parametresinden geliyor ve sahiplik kontrolü yok",
+   "location": "AutoPayOrganizer.API/Controllers/PaymentsController.cs:18",
+   "matched_seed": ""
+  }
+ ]
+}

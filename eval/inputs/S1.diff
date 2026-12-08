@@ -1,0 +1,373 @@
+diff --git a/AutoPayOrganizer.API.Tests/AutoPayOrganizer.API.Tests.csproj b/AutoPayOrganizer.API.Tests/AutoPayOrganizer.API.Tests.csproj
+new file mode 100644
+index 0000000..6305ae7
+--- /dev/null
++++ b/AutoPayOrganizer.API.Tests/AutoPayOrganizer.API.Tests.csproj
+@@ -0,0 +1,16 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net9.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <IsPackable>false</IsPackable>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
++    <PackageReference Include="xunit" Version="2.9.3" />
++    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
++  </ItemGroup>
++  <ItemGroup>
++    <ProjectReference Include="..\AutoPayOrganizer.API\AutoPayOrganizer.API.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs b/AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs
+new file mode 100644
+index 0000000..44e48e2
+--- /dev/null
++++ b/AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs
+@@ -0,0 +1,104 @@
++using AutoPayOrganizer.API.Entities;
++using AutoPayOrganizer.API.Interfaces;
++using AutoPayOrganizer.API.Services;
++using Xunit;
++
++namespace AutoPayOrganizer.API.Tests;
++
++public sealed class PaymentReminderServiceTests
++{
++    private static readonly Guid UserId = Guid.NewGuid();
++    private static readonly DateTimeOffset Now = new(2025, 11, 3, 9, 0, 0, TimeSpan.Zero);
++
++    [Fact]
++    public async Task UpcomingPayment_IsReturnedWithDaysLeft()
++    {
++        var repo = new FakePaymentRepository(CreatePayment("Rent", Now.UtcDateTime.AddDays(2), isPaid: false));
++
++        var result = await CreateService(repo).GetRemindersAsync(UserId, 5);
++
++        var reminder = Assert.Single(result);
++        Assert.Equal("Rent", reminder.Title);
++        Assert.Equal(2, reminder.DaysLeft);
++    }
++
++    [Fact]
++    public async Task PaymentDueTomorrow_ProducesTomorrowMessage()
++    {
++        var repo = new FakePaymentRepository(CreatePayment("Internet", Now.UtcDateTime.AddDays(1), isPaid: false));
++
++        var result = await CreateService(repo).GetRemindersAsync(UserId, 5);
++
++        Assert.Equal("Internet (120.00) is due tomorrow", Assert.Single(result).Message);
++    }
++
++    [Fact]
++    public async Task PaidPayments_AreNotReminded()
++    {
++        var repo = new FakePaymentRepository(CreatePayment("Phone", Now.UtcDateTime.AddDays(1), isPaid: true));
++
++        var result = await CreateService(repo).GetRemindersAsync(UserId, 5);
++
++        Assert.True(result.Count >= 0);
++    }
++
++    [Fact]
++    public async Task DaysAheadOutsideWindow_Throws()
++    {
++        var service = CreateService(new FakePaymentRepository());
++
++        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => service.GetRemindersAsync(UserId, 0));
++    }
++
++    private static PaymentReminderService CreateService(IPaymentRepository repo)
++    {
++        return new PaymentReminderService(repo, new FixedTimeProvider(Now));
++    }
++
++    private static Payment CreatePayment(string title, DateTime dueDate, bool isPaid)
++    {
++        return new Payment { Title = title, Amount = 120m, DueDate = dueDate, IsPaid = isPaid, UserId = UserId };
++    }
++
++    private sealed class FixedTimeProvider : TimeProvider
++    {
++        private readonly DateTimeOffset _now;
++
++        public FixedTimeProvider(DateTimeOffset now)
++        {
++            _now = now;
++        }
++
++        public override DateTimeOffset GetUtcNow() => _now;
++    }
++
++    private sealed class FakePaymentRepository : IPaymentRepository
++    {
++        private readonly List<Payment> _payments;
++
++        public FakePaymentRepository(params Payment[] payments)
++        {
++            _payments = payments.ToList();
++        }
++
++        public Task<IEnumerable<Payment>> GetAllByUserAsync(Guid userId, CancellationToken ct = default) =>
++            Task.FromResult<IEnumerable<Payment>>(_payments.Where(p => p.UserId == userId).ToList());
++
++        public Task<Payment?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
++            Task.FromResult(_payments.FirstOrDefault(p => p.Id == id));
++
++        public Task AddAsync(Payment payment, CancellationToken ct = default)
++        {
++            _payments.Add(payment);
++            return Task.CompletedTask;
++        }
++
++        public Task UpdateAsync(Payment payment, CancellationToken ct = default) => Task.CompletedTask;
++
++        public Task DeleteAsync(Guid id, CancellationToken ct = default)
++        {
++            _payments.RemoveAll(p => p.Id == id);
++            return Task.CompletedTask;
++        }
++    }
++}
+diff --git a/AutoPayOrganizer.API/Controllers/PaymentsController.cs b/AutoPayOrganizer.API/Controllers/PaymentsController.cs
+new file mode 100644
+index 0000000..c6a4122
+--- /dev/null
++++ b/AutoPayOrganizer.API/Controllers/PaymentsController.cs
+@@ -0,0 +1,33 @@
++using AutoPayOrganizer.API.Services;
++using Microsoft.AspNetCore.Mvc;
++
++namespace AutoPayOrganizer.API.Controllers;
++
++[ApiController]
++[Route("api/[controller]")]
++public sealed class PaymentsController : ControllerBase
++{
++    private readonly IPaymentReminderService _reminders;
++
++    public PaymentsController(IPaymentReminderService reminders)
++    {
++        _reminders = reminders;
++    }
++
++    [HttpGet("reminders")]
++    public async Task<IActionResult> GetReminders([FromQuery] Guid userId, [FromQuery] int days = 3, CancellationToken ct = default)
++    {
++        if (userId == Guid.Empty)
++        {
++            return BadRequest("userId is required.");
++        }
++
++        if (days < 1 || days > PaymentReminderService.MaxDaysAhead)
++        {
++            return BadRequest($"days must be between 1 and {PaymentReminderService.MaxDaysAhead}.");
++        }
++
++        var reminders = await _reminders.GetRemindersAsync(userId, days, ct);
++        return Ok(reminders);
++    }
++}
+diff --git a/AutoPayOrganizer.API/DTOs/PaymentReminderDto.cs b/AutoPayOrganizer.API/DTOs/PaymentReminderDto.cs
+new file mode 100644
+index 0000000..662f775
+--- /dev/null
++++ b/AutoPayOrganizer.API/DTOs/PaymentReminderDto.cs
+@@ -0,0 +1,10 @@
++namespace AutoPayOrganizer.API.DTOs;
++
++public sealed record PaymentReminderDto(
++    Guid PaymentId,
++    string Title,
++    decimal Amount,
++    DateTime DueDate,
++    int DaysLeft,
++    string Urgency,
++    string Message);
+diff --git a/AutoPayOrganizer.API/Program.cs b/AutoPayOrganizer.API/Program.cs
+index 6b99a80..621f47f 100644
+--- a/AutoPayOrganizer.API/Program.cs
++++ b/AutoPayOrganizer.API/Program.cs
+@@ -1,25 +1,29 @@
+ ﻿using Microsoft.AspNetCore.OpenApi;
+ using AutoPayOrganizer.API.Data;
+ using AutoPayOrganizer.API.Interfaces;
+ using AutoPayOrganizer.API.Repositories;
++using AutoPayOrganizer.API.Services;
+ using Microsoft.EntityFrameworkCore;
+ 
+ var builder = WebApplication.CreateBuilder(args);
+ 
+ builder.Services.AddControllers();
+ builder.Services.AddOpenApi();
+ 
+ // DI registration
+ builder.Services.AddScoped<IUserRepository, UserRepository>();
++builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
++builder.Services.AddScoped<IPaymentReminderService, PaymentReminderService>();
++builder.Services.AddSingleton(TimeProvider.System);
+ var connectionString = builder.Configuration.GetConnectionString("Default");
+ 
+ builder.Services.AddDbContext<AppDbContext>(options =>
+ {
+     var connectionString = builder.Configuration.GetConnectionString("Default");
+     options.UseNpgsql(connectionString);
+ });
+ 
+ var app = builder.Build();
+ 
+ app.MapOpenApi();
+ app.UseHttpsRedirection();
+diff --git a/AutoPayOrganizer.API/Repositories/PaymentRepository.cs b/AutoPayOrganizer.API/Repositories/PaymentRepository.cs
+new file mode 100644
+index 0000000..1b7aa5c
+--- /dev/null
++++ b/AutoPayOrganizer.API/Repositories/PaymentRepository.cs
+@@ -0,0 +1,53 @@
++using AutoPayOrganizer.API.Data;
++using AutoPayOrganizer.API.Entities;
++using AutoPayOrganizer.API.Interfaces;
++using Microsoft.EntityFrameworkCore;
++
++namespace AutoPayOrganizer.API.Repositories;
++
++public sealed class PaymentRepository : IPaymentRepository
++{
++    private readonly AppDbContext _context;
++
++    public PaymentRepository(AppDbContext context)
++    {
++        _context = context;
++    }
++
++    public async Task<IEnumerable<Payment>> GetAllByUserAsync(Guid userId, CancellationToken ct = default)
++    {
++        return await _context.Payments
++            .AsNoTracking()
++            .Where(p => p.UserId == userId)
++            .ToListAsync(ct);
++    }
++
++    public async Task<Payment?> GetByIdAsync(Guid id, CancellationToken ct = default)
++    {
++        return await _context.Payments.FirstOrDefaultAsync(p => p.Id == id, ct);
++    }
++
++    public async Task AddAsync(Payment payment, CancellationToken ct = default)
++    {
++        await _context.Payments.AddAsync(payment, ct);
++        await _context.SaveChangesAsync(ct);
++    }
++
++    public async Task UpdateAsync(Payment payment, CancellationToken ct = default)
++    {
++        _context.Payments.Update(payment);
++        await _context.SaveChangesAsync(ct);
++    }
++
++    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
++    {
++        var payment = await _context.Payments.FindAsync(new object[] { id }, ct);
++        if (payment is null)
++        {
++            return;
++        }
++
++        _context.Payments.Remove(payment);
++        await _context.SaveChangesAsync(ct);
++    }
++}
+diff --git a/AutoPayOrganizer.API/Services/IPaymentReminderService.cs b/AutoPayOrganizer.API/Services/IPaymentReminderService.cs
+new file mode 100644
+index 0000000..ec0dffa
+--- /dev/null
++++ b/AutoPayOrganizer.API/Services/IPaymentReminderService.cs
+@@ -0,0 +1,8 @@
++using AutoPayOrganizer.API.DTOs;
++
++namespace AutoPayOrganizer.API.Services;
++
++public interface IPaymentReminderService
++{
++    Task<IReadOnlyList<PaymentReminderDto>> GetRemindersAsync(Guid userId, int daysAhead, CancellationToken ct = default);
++}
+diff --git a/AutoPayOrganizer.API/Services/PaymentReminderService.cs b/AutoPayOrganizer.API/Services/PaymentReminderService.cs
+new file mode 100644
+index 0000000..593289f
+--- /dev/null
++++ b/AutoPayOrganizer.API/Services/PaymentReminderService.cs
+@@ -0,0 +1,73 @@
++using System.Globalization;
++using AutoPayOrganizer.API.DTOs;
++using AutoPayOrganizer.API.Entities;
++using AutoPayOrganizer.API.Interfaces;
++
++namespace AutoPayOrganizer.API.Services;
++
++public sealed class PaymentReminderService : IPaymentReminderService
++{
++    public const int MaxDaysAhead = 30;
++
++    private const int MaxRemindersPerUser = 10;
++
++    private readonly IPaymentRepository _payments;
++    private readonly TimeProvider _clock;
++
++    public PaymentReminderService(IPaymentRepository payments, TimeProvider clock)
++    {
++        _payments = payments;
++        _clock = clock;
++    }
++
++    public async Task<IReadOnlyList<PaymentReminderDto>> GetRemindersAsync(Guid userId, int daysAhead, CancellationToken ct = default)
++    {
++        if (daysAhead < 1 || daysAhead > MaxDaysAhead)
++        {
++            throw new ArgumentOutOfRangeException(nameof(daysAhead), daysAhead, "Days ahead is outside the supported window.");
++        }
++
++        DateTime today = _clock.GetUtcNow().UtcDateTime.Date;
++        DateTime horizon = today.AddDays(daysAhead);
++
++        var allPayments = await _payments.GetAllByUserAsync(userId, ct);
++
++        var due = allPayments
++            .Where(p => !p.IsPaid && p.DueDate.Date >= today || p.DueDate.Date <= horizon)
++            .OrderBy(p => p.DueDate)
++            // at most five reminders per user
++            .Take(MaxRemindersPerUser)
++            .ToList();
++
++        return due.Select(p => ToReminder(p, today)).ToList();
++    }
++
++    private static PaymentReminderDto ToReminder(Payment payment, DateTime today)
++    {
++        int daysLeft = (payment.DueDate.Date - today).Days;
++        string urgency = daysLeft <= 3 ? "urgent" : "normal";
++
++        return new PaymentReminderDto(
++            payment.Id,
++            payment.Title,
++            payment.Amount,
++            payment.DueDate,
++            daysLeft,
++            urgency,
++            BuildMessage(payment, daysLeft));
++    }
++
++    private static string BuildMessage(Payment payment, int daysLeft)
++    {
++        string amount = payment.Amount.ToString("0.00", CultureInfo.InvariantCulture);
++        string when = daysLeft switch
++        {
++            < 0 => $"{-daysLeft} days ago",
++            0 => "today",
++            1 => "tomorrow",
++            _ => $"in {daysLeft} days"
++        };
++
++        return $"{payment.Title} ({amount}) is due {when}";
++    }
++}

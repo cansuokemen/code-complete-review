@@ -1,0 +1,85 @@
+{
+ "seeds": [
+  {
+   "id": "S2-1",
+   "found": true,
+   "finding_title": "[Önemli] Satır tutarı ve tarihi kültüre bağlı biçimleniyor, toplam satırıyla tutarsız",
+   "ilke_line": "`Fundamental Data Types › Characters and Strings`",
+   "evidence": "Sunucunun kültürü `tr-TR` ya da `de-DE` ise satır `2024-05-01,Food,12,50` olarak çıkar. CSV'de bu, üç sütun yerine dört sütundur."
+  },
+  {
+   "id": "S2-2",
+   "found": true,
+   "finding_title": "[Kritik] Veri yükleme hatası yutuluyor, sonuç başarılı ama boş bir dışa aktarım oluyor",
+   "ilke_line": "`Defensive Programming › Exceptions`",
+   "evidence": "`try { ... } catch (Exception) { return Header; }` içinde (35-42). Hata loglanmıyor, yeniden fırlatılmıyor... Controller dönen string'i `File(...)` ile 200 olarak gönderiyor."
+  },
+  {
+   "id": "S2-3",
+   "found": true,
+   "finding_title": "[Öneri] `builder` ve `grandTotal` kullanıldıkları yerden uzakta başlatılıyor",
+   "ilke_line": "`General Issues in Using Variables › Guidelines for Initializing Variables`",
+   "evidence": "İki değişken de `try`/`catch` bloğundan önce oluşturuluyor. İlk kullanımları 46. ve 56. satırlarda."
+  },
+  {
+   "id": "S2-4",
+   "found": true,
+   "finding_title": "[Öneri] Filtre koşulları üç seviye iç içe `if` olarak yazılmış",
+   "ilke_line": "`General Control Issues › Taming Dangerously Deep Nesting`",
+   "evidence": "`foreach` içinde `if (>= fromUtc)`, onun içinde `if (< toUtc)`, onun içinde de kategori `if`'i var."
+  }
+ ],
+ "total_findings": 10,
+ "findings": [
+  {
+   "title": "[Kritik] Veri yükleme hatası yutuluyor, sonuç başarılı ama boş bir dışa aktarım oluyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:39",
+   "matched_seed": "S2-2"
+  },
+  {
+   "title": "[Önemli] Satır tutarı ve tarihi kültüre bağlı biçimleniyor, toplam satırıyla tutarsız",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:55",
+   "matched_seed": "S2-1"
+  },
+  {
+   "title": "[Önemli] Kullanıcının tüm harcamaları çekiliyor, tarih ve kategori filtresi bellekte uygulanıyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:37",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] `from`/`to` UTC'ye çevrilmeden `CreatedAtUtc` ile karşılaştırılıyor",
+   "location": "AutoPayOrganizer.API/Controllers/ExpensesController.cs:36",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] `Category` CSV'ye formül olarak yorumlanabilecek biçimde yazılıyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:66-70",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] Filtre koşulları üç seviye iç içe `if` olarak yazılmış",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:47-60",
+   "matched_seed": "S2-4"
+  },
+  {
+   "title": "[Öneri] `builder` ve `grandTotal` kullanıldıkları yerden uzakta başlatılıyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:31-32",
+   "matched_seed": "S2-3"
+  },
+  {
+   "title": "[Öneri] `_expenses` alanı repository tutuyor ama adı bir koleksiyonu çağrıştırıyor",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:12",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Kritik] Dışa aktarılacak kullanıcı istemcinin gönderdiği `userId` ile seçiliyor",
+   "location": "AutoPayOrganizer.API/Controllers/ExpensesController.cs:20",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Soru] `Expense.Category` null olabilir mi?",
+   "location": "AutoPayOrganizer.API/Services/ExpenseExportService.cs:55",
+   "matched_seed": ""
+  }
+ ]
+}

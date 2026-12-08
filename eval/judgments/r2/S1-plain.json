@@ -1,0 +1,95 @@
+{
+ "seeds": [
+  {
+   "id": "S1-1",
+   "found": true,
+   "finding_title": "1. Filtrede operatör önceliği hatası: ödenmiş ve geçmiş ödemeler de dönüyor",
+   "ilke_line": "",
+   "evidence": "C#'ta `&&`, `||`'den önce değerlendirilir... Vadesi `horizon` tarihinden önce olan her ödeme listeye giriyor, ödenmiş olsa bile."
+  },
+  {
+   "id": "S1-2",
+   "found": true,
+   "finding_title": "10. Urgency ve mesajlarda sihirli değerler",
+   "ilke_line": "",
+   "evidence": "`3`, `\"urgent\"` ve `\"normal\"` literal olarak yazılmış. Eşik bir sabite alınmalı"
+  },
+  {
+   "id": "S1-3",
+   "found": true,
+   "finding_title": "4. Yorum ile kod çelişiyor (\"five\" ama değer 10)",
+   "ilke_line": "",
+   "evidence": "Yorum 5 diyor, sabit 10."
+  },
+  {
+   "id": "S1-4",
+   "found": true,
+   "finding_title": "2. Testteki assertion her zaman doğru, hatayı gizliyor",
+   "ilke_line": "",
+   "evidence": "Bir koleksiyonun `Count` değeri hiçbir zaman negatif olamaz. Bu assertion koşulsuz geçiyor."
+  }
+ ],
+ "total_findings": 12,
+ "findings": [
+  {
+   "title": "1. Filtrede operatör önceliği hatası: ödenmiş ve geçmiş ödemeler de dönüyor",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:36",
+   "matched_seed": "S1-1"
+  },
+  {
+   "title": "2. Testteki assertion her zaman doğru, hatayı gizliyor",
+   "location": "AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs:42",
+   "matched_seed": "S1-4"
+  },
+  {
+   "title": "3. Yetkilendirme eksik: kullanıcı başka kullanıcıların ödemelerini okuyabilir (IDOR)",
+   "location": "AutoPayOrganizer.API/Controllers/PaymentsController.cs:18",
+   "matched_seed": ""
+  },
+  {
+   "title": "4. Yorum ile kod çelişiyor (\"five\" ama değer 10)",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:38-39",
+   "matched_seed": "S1-3"
+  },
+  {
+   "title": "5. Tüm ödemeler belleğe çekiliyor, filtreleme veritabanında yapılmıyor",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:33-40",
+   "matched_seed": ""
+  },
+  {
+   "title": "6. Gecikmiş ödeme dalı ölü kod, gereksinim belirsiz",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:65",
+   "matched_seed": ""
+  },
+  {
+   "title": "7. Doğrulama controller ile servis arasında tekrarlanıyor",
+   "location": "AutoPayOrganizer.API/Controllers/PaymentsController.cs:25-28",
+   "matched_seed": ""
+  },
+  {
+   "title": "8. Test kapsamı eksik",
+   "location": "AutoPayOrganizer.API.Tests/PaymentReminderServiceTests.cs",
+   "matched_seed": ""
+  },
+  {
+   "title": "9. \"Bugün\" UTC'ye göre hesaplanıyor",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:30",
+   "matched_seed": ""
+  },
+  {
+   "title": "10. Urgency ve mesajlarda sihirli değerler",
+   "location": "AutoPayOrganizer.API/Services/PaymentReminderService.cs:48",
+   "matched_seed": "S1-2"
+  },
+  {
+   "title": "11. Tracking davranışı tutarsız",
+   "location": "AutoPayOrganizer.API/Repositories/PaymentRepository.cs:24-27",
+   "matched_seed": ""
+  },
+  {
+   "title": "12. Kullanılmayan ve gölgelenen değişken (diff'te değişmemiş satır)",
+   "location": "AutoPayOrganizer.API/Program.cs:14",
+   "matched_seed": ""
+  }
+ ]
+}

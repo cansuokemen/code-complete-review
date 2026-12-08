@@ -1,0 +1,21 @@
+{
+ "seeds": [],
+ "total_findings": 3,
+ "findings": [
+  {
+   "title": "[Öneri] Controller, interface'i kullanırken somut servis sınıfına da bağlanıyor",
+   "location": "Controllers/StockReportsController.cs:3",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] `MaxRows` gereksiz yere public",
+   "location": "Services/Concrete/LowStockReportService.cs:14",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Önemli] Sonuç 200 satırda sessizce kesiliyor",
+   "location": "Services/Concrete/LowStockReportService.cs:51",
+   "matched_seed": ""
+  }
+ ]
+}

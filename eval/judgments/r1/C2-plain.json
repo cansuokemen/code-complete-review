@@ -1,0 +1,66 @@
+{
+ "seeds": [],
+ "total_findings": 12,
+ "findings": [
+  {
+   "title": "Her istekte tüm koleksiyon belleğe çekiliyor",
+   "location": "Services/GenreStatsService.cs:144-150",
+   "matched_seed": ""
+  },
+  {
+   "title": "Gruplanan genre adının yazımı belirsiz (nondeterministik)",
+   "location": "Services/GenreStatsService.cs:120",
+   "matched_seed": ""
+  },
+  {
+   "title": "İki endpoint aynı genre'yi farklı yazımla döndürüyor",
+   "location": "Services/GenreStatsService.cs:141",
+   "matched_seed": ""
+  },
+  {
+   "title": "`AverageRating` anlamı belirsiz ve ağırlıksız",
+   "location": "Services/GenreStatsService.cs:154-158",
+   "matched_seed": ""
+  },
+  {
+   "title": "`\"Unspecified\"` gerçek bir genre ile çakışıyor",
+   "location": "Services/GenreStatsService.cs:103",
+   "matched_seed": ""
+  },
+  {
+   "title": "Doğrulama controller ile service arasında tutarsız",
+   "location": "Controllers/GenreStatsController.cs:35",
+   "matched_seed": ""
+  },
+  {
+   "title": "`Math.Round` varsayılan olarak banker's rounding yapıyor",
+   "location": "Services/GenreStatsService.cs:158",
+   "matched_seed": ""
+  },
+  {
+   "title": "Koleksiyon adı sabit kodlanmış",
+   "location": "Services/GenreStatsService.cs:112",
+   "matched_seed": ""
+  },
+  {
+   "title": "Somut sınıfa bağımlılık, test edilebilirlik düşük",
+   "location": "Controllers/GenreStatsController.cs:18-23",
+   "matched_seed": ""
+  },
+  {
+   "title": "Hata yanıtları `ProblemDetails` formatında değil, kullanıcı girdisi mesaja yansıtılıyor",
+   "location": "Controllers/GenreStatsController.cs:37",
+   "matched_seed": ""
+  },
+  {
+   "title": "Yanıt tipleri Swagger'da belgelenmemiş",
+   "location": "Controllers/GenreStatsController.cs:25-47",
+   "matched_seed": ""
+  },
+  {
+   "title": "Test yok",
+   "location": "",
+   "matched_seed": ""
+  }
+ ]
+}

@@ -1,0 +1,179 @@
+diff --git a/Controllers/GamesController.cs b/Controllers/GamesController.cs
+index b7d4e45..4e52aab 100644
+--- a/Controllers/GamesController.cs
++++ b/Controllers/GamesController.cs
+@@ -1,22 +1,24 @@
+ ﻿using Microsoft.AspNetCore.Mvc;
+ using GameDeliveryPaaS.API.Services;
+ using GameDeliveryPaaS.API.Models;
+ 
+ namespace GameDeliveryPaaS.API.Controllers
+ {
+     [ApiController]
+     [Route("api/[controller]")]
+     public class GamesController : ControllerBase
+     {
++        private const int MaxImportLines = 500;
++
+         private readonly GameService _gameService;
+         private readonly UserService _userService;
+ 
+         public GamesController(GameService gameService, UserService userService)
+         {
+             _gameService = gameService;
+             _userService = userService;
+         }
+ 
+         [HttpPost]
+         public async Task<IActionResult> CreateGame([FromBody] Game newGame)
+         {
+@@ -41,24 +43,41 @@ namespace GameDeliveryPaaS.API.Controllers
+             {
+                 return NotFound($"Game with ID {id} not found.");
+             }
+ 
+             return NoContent();
+         }
+         [HttpGet]
+         public async Task<IActionResult> GetAllGames()
+         {
+             var games = await _gameService.GetAllGamesAsync();
+             return Ok(games);
+         }
++        [HttpPost("import")]
++        public async Task<IActionResult> ImportGames([FromBody] List<string> lines)
++        {
++            if (lines == null || lines.Count == 0)
++            {
++                return BadRequest("No lines to import.");
++            }
++
++            if (lines.Count > MaxImportLines)
++            {
++                return BadRequest($"At most {MaxImportLines} lines can be imported at once.");
++            }
++
++            var result = await _gameService.ImportGamesAsync(lines);
++            return Ok(result);
++        }
++
+         [HttpGet("{id}")]
+         public async Task<IActionResult> GetGameById(string id)
+         {
+             var game = await _gameService.GetGameByIdAsync(id);
+             if (game == null)
+             {
+                 return NotFound($"Game with ID {id} not found.");
+             }
+ 
+             return Ok(game);
+         }
+         [HttpPut("{id}")]
+diff --git a/Models/GameImportResult.cs b/Models/GameImportResult.cs
+new file mode 100644
+index 0000000..10c8315
+--- /dev/null
++++ b/Models/GameImportResult.cs
+@@ -0,0 +1,4 @@
++namespace GameDeliveryPaaS.API.Models
++{
++    public record GameImportResult(int Imported, IReadOnlyList<string> Errors);
++}
+diff --git a/Services/GameService.cs b/Services/GameService.cs
+index e59d013..d795423 100644
+--- a/Services/GameService.cs
++++ b/Services/GameService.cs
+@@ -1,21 +1,23 @@
+ ﻿using GameDeliveryPaaS.API.Models;
+ using GameDeliveryPaaS.API.Settings;
+ using MongoDB.Bson;
+ using MongoDB.Driver;
+ 
+ namespace GameDeliveryPaaS.API.Services
+ {
+     public class GameService
+     {
++        private const string DefaultGenre = "Uncategorized";
++
+         private readonly IMongoCollection<Game> _games;
+ 
+         public GameService(IMongoDatabase database)
+         {
+             _games = database.GetCollection<Game>("Games");
+         }
+ 
+         public async Task AddGameAsync(Game game)
+         {
+             await _games.InsertOneAsync(game);
+         }
+ 
+@@ -181,14 +183,69 @@ namespace GameDeliveryPaaS.API.Services
+                 PlayedUsers = game.PlayedUsers,
+                 Description = game.Description
+             };
+         }
+         public async Task<Game?> GetByIdAsync(string id)
+         {
+             return await _games.Find(g => g.Id == id).FirstOrDefaultAsync();
+         }
+         public async Task UpdateAsync(string id, Game updatedGame)
+         {
+             await _games.ReplaceOneAsync(g => g.Id == id, updatedGame);
+         }
++
++        public async Task<GameImportResult> ImportGamesAsync(IReadOnlyList<string> lines)
++        {
++            ArgumentNullException.ThrowIfNull(lines);
++
++            var accepted = new List<Game>();
++            var errors = new List<string>();
++            var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
++
++            for (int lineNumber = 1; lineNumber <= lines.Count; lineNumber++)
++            {
++                string line = lines[lineNumber - 1];
++                if (string.IsNullOrWhiteSpace(line))
++                {
++                    continue;
++                }
++
++                string[] parts = line.Split(',');
++                if (parts.Length < 2)
++                {
++                    errors.Add($"Line {lineNumber}: expected at least a name and a genre.");
++                    continue;
++                }
++
++                string name = parts[0];
++                string genre = parts[1];
++                if (string.IsNullOrWhiteSpace(genre))
++                    genre = DefaultGenre;
++                    name = name.Trim();
++
++                if (name.Length == 0 || !seenNames.Add(name))
++                {
++                    errors.Add($"Line {lineNumber}: missing or duplicate game name.");
++                    continue;
++                }
++
++                accepted.Add(new Game
++                {
++                    Name = name,
++                    Genre = genre.Trim(),
++                    Img = parts.Length > 2 ? parts[2].Trim() : null,
++                    Description = parts.Length > 3 ? parts[3].Trim() : string.Empty
++                });
++            }
++
++            //var existing = await _games.Find(g => seenNames.Contains(g.Name!)).ToListAsync();
++            //accepted.RemoveAll(g => existing.Any(e => e.Name == g.Name));
++
++            if (accepted.Count > 0)
++            {
++                _games.InsertManyAsync(accepted);
++            }
++
++            return new GameImportResult(accepted.Count, errors);
++        }
+     }
+ }

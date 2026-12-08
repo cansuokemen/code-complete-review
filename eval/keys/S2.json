@@ -1,0 +1,46 @@
+[
+  {
+    "id": "S2-1",
+    "file": "AutoPayOrganizer.API/Services/ExpenseExportService.cs",
+    "lines": "55-55",
+    "defect": "The CSV row formats the amount with the current culture (ToString(\"0.00\") without InvariantCulture). Under a comma-decimal culture such as tr-TR the amount becomes '12,50', adding a spurious column and corrupting the CSV (the Total line uses InvariantCulture, so output is inconsistent).",
+    "class": "bug",
+    "headings": [
+      "12.1",
+      "12.4"
+    ]
+  },
+  {
+    "id": "S2-2",
+    "file": "AutoPayOrganizer.API/Services/ExpenseExportService.cs",
+    "lines": "34-41",
+    "defect": "A catch-all handler swallows any repository failure and returns just the header line. A database outage yields a normal-looking empty export with HTTP 200 and no log, so the error is invisible to callers and operators.",
+    "class": "bug",
+    "headings": [
+      "8.4",
+      "8.3"
+    ]
+  },
+  {
+    "id": "S2-3",
+    "file": "AutoPayOrganizer.API/Services/ExpenseExportService.cs",
+    "lines": "31-32",
+    "defect": "'builder' and 'grandTotal' are declared at the top of the method but first used 14+ lines later, after unrelated try/catch and sorting code. The wide scope makes it harder to see where they are live and invites accidental reuse.",
+    "class": "quality",
+    "headings": [
+      "10.4",
+      "10.1"
+    ]
+  },
+  {
+    "id": "S2-4",
+    "file": "AutoPayOrganizer.API/Services/ExpenseExportService.cs",
+    "lines": "47-61",
+    "defect": "Three levels of nested ifs (range start, range end, category match) wrap the row output inside the foreach; the conditions are independent and could be one filter or guard clauses, so the loop body is needlessly deep.",
+    "class": "quality",
+    "headings": [
+      "19.4",
+      "15.1"
+    ]
+  }
+]

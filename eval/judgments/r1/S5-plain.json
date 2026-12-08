@@ -1,0 +1,90 @@
+{
+ "seeds": [
+  {
+   "id": "S5-1",
+   "found": true,
+   "finding_title": "4. 🟡 [Orta / Doğruluk] `g.Name.Contains(...)` null `Name` alanında `NullReferenceException` fırlatabilir",
+   "ilke_line": "",
+   "evidence": "Adı olmayan tek bir doküman bile `name` parametresi verilen her aramada 500 hatasına yol açar."
+  },
+  {
+   "id": "S5-2",
+   "found": true,
+   "finding_title": "1. 🔴 [Kritik / Doğruluk] `GetMostPlayedAsync` içinde off-by-one hatası",
+   "ilke_line": "",
+   "evidence": "Döngü koşulu `i <= limit`. `limit = Math.Min(count, ordered.Count)` olduğu için döngü `limit + 1` kez dönüyor."
+  },
+  {
+   "id": "S5-3",
+   "found": true,
+   "finding_title": "3. 🟠 [Yüksek / Performans + Kod Kalitesi] `GetTopRatedAsync` ve `GetMostPlayedAsync` tüm koleksiyonu yüklüyor; `GetTopRatedAsync` elle yazılmış O(n·k) seçim sıralaması kullanıyor",
+   "ilke_line": "",
+   "evidence": "`GetTopRatedAsync` ... her turda `RemoveAt` çağıran elle yazılmış bir seçim sıralaması yapıyor. ... Elle yazılmış algoritma gereksiz karmaşıklık ekliyor ve hataya açık."
+  },
+  {
+   "id": "S5-4",
+   "found": false,
+   "finding_title": "",
+   "ilke_line": "",
+   "evidence": ""
+  }
+ ],
+ "total_findings": 11,
+ "findings": [
+  {
+   "title": "1. 🔴 [Kritik / Doğruluk] `GetMostPlayedAsync` içinde off-by-one hatası",
+   "location": "Services/GameService.cs:222",
+   "matched_seed": "S5-2"
+  },
+  {
+   "title": "2. 🟠 [Yüksek / Performans] `SearchGamesAsync` tüm eşleşen kayıtları belleğe çekip sayfalamayı bellekte yapıyor",
+   "location": "Services/GameService.cs:163-188",
+   "matched_seed": ""
+  },
+  {
+   "title": "3. 🟠 [Yüksek / Performans + Kod Kalitesi] `GetTopRatedAsync` ve `GetMostPlayedAsync` tüm koleksiyonu yüklüyor; `GetTopRatedAsync` elle yazılmış O(n·k) seçim sıralaması kullanıyor",
+   "location": "Services/GameService.cs:193-210",
+   "matched_seed": "S5-3"
+  },
+  {
+   "title": "4. 🟡 [Orta / Doğruluk] `g.Name.Contains(...)` null `Name` alanında `NullReferenceException` fırlatabilir",
+   "location": "Services/GameService.cs:168",
+   "matched_seed": "S5-1"
+  },
+  {
+   "title": "5. 🟡 [Orta / Doğruluk] Sayfalamada deterministik olmayan sıralama",
+   "location": "Services/GameService.cs:175-181",
+   "matched_seed": ""
+  },
+  {
+   "title": "6. 🟡 [Orta / Doğruluk] `(page - 1) * pageSize` taşması",
+   "location": "Services/GameService.cs:185",
+   "matched_seed": ""
+  },
+  {
+   "title": "7. 🔵 [Düşük / API Tasarımı] `descending` parametresi `sortByRating=false` iken sessizce yok sayılıyor",
+   "location": "Services/GameService.cs:179-182",
+   "matched_seed": ""
+  },
+  {
+   "title": "8. 🔵 [Düşük / Tutarlılık] Filtreler arasında büyük/küçük harf duyarlılığı tutarsız",
+   "location": "Services/GameService.cs:150",
+   "matched_seed": ""
+  },
+  {
+   "title": "9. 🔵 [Düşük / Doğrulama] `minRating` doğrulanmıyor",
+   "location": "Controllers/GamesController.cs:50-59",
+   "matched_seed": ""
+  },
+  {
+   "title": "10. 🔵 [Düşük / Kod Kalitesi] Tekrarlanan doğrulama kodu ve eksik sayfalama metadata'sı",
+   "location": "Controllers/GamesController.cs:70-73",
+   "matched_seed": ""
+  },
+  {
+   "title": "11. 🔵 [Düşük / Test] Yeni davranış için test yok",
+   "location": "",
+   "matched_seed": ""
+  }
+ ]
+}

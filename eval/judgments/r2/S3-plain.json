@@ -1,0 +1,105 @@
+{
+ "seeds": [
+  {
+   "id": "S3-1",
+   "found": true,
+   "finding_title": "2. `Services/Concrete/ProductService.cs:122`: `TotalPages` tamsayı bölmesiyle yanlış hesaplanıyor",
+   "ilke_line": "",
+   "evidence": "Tamsayı bölmesi aşağı yuvarlar. 25 ürün ve `PageSize = 20` için sonuç 1 çıkar, doğrusu 2. 5 ürün için 0 çıkar"
+  },
+  {
+   "id": "S3-2",
+   "found": true,
+   "finding_title": "1. `Services/Concrete/ProductService.cs:93`: `Text` null olduğunda NullReferenceException",
+   "ilke_line": "",
+   "evidence": "İstekte `text` parametresi yoksa (ör. `/api/products/search?categoryId=3`) `query.Text` null olur ve `.Trim()` NullReferenceException fırlatır."
+  },
+  {
+   "id": "S3-3",
+   "found": true,
+   "finding_title": "8. `Services/Concrete/ProductService.cs:155-170`: `ApplySort` if/else zinciri ve tanımsız değerler",
+   "ilke_line": "",
+   "evidence": "`\"oldest\"` dalı ile `else` dalı aynı. Geçersiz bir `sort` değeri sessizce varsayılana düşüyor ve \"magic string\"ler DTO'da belgelenmemiş."
+  },
+  {
+   "id": "S3-4",
+   "found": true,
+   "finding_title": "6. `Services/Concrete/ProductService.cs:132-153`: `ValidateQuery` hem doğruluyor hem de girdiyi değiştiriyor",
+   "ilke_line": "",
+   "evidence": "Metodun adı \"Validate\", ama `query.Page` ve `query.PageSize` değerlerini yerinde değiştiriyor, yani çağıranın nesnesine yan etki yapıyor."
+  }
+ ],
+ "total_findings": 14,
+ "findings": [
+  {
+   "title": "1. `Text` null olduğunda NullReferenceException",
+   "location": "Services/Concrete/ProductService.cs:93",
+   "matched_seed": "S3-2"
+  },
+  {
+   "title": "2. `TotalPages` tamsayı bölmesiyle yanlış hesaplanıyor",
+   "location": "Services/Concrete/ProductService.cs:122",
+   "matched_seed": "S3-1"
+  },
+  {
+   "title": "3. Benzersiz olmayan alanla sıralamada sayfalama deterministik değil",
+   "location": "Services/Concrete/ProductService.cs:157-170",
+   "matched_seed": ""
+  },
+  {
+   "title": "4. `ToLower()` kültüre duyarlı (Türkçe \"I\" sorunu)",
+   "location": "Services/Concrete/ProductService.cs:93",
+   "matched_seed": ""
+  },
+  {
+   "title": "5. `Page` için üst sınır yok, taşma riski var",
+   "location": "Services/Concrete/ProductService.cs:125",
+   "matched_seed": ""
+  },
+  {
+   "title": "6. `ValidateQuery` hem doğruluyor hem de girdiyi değiştiriyor",
+   "location": "Services/Concrete/ProductService.cs:132-153",
+   "matched_seed": "S3-4"
+  },
+  {
+   "title": "7. Min/max fiyat kontrolü iki yerde tekrarlanıyor",
+   "location": "Controllers/ProductsController.cs:32",
+   "matched_seed": ""
+  },
+  {
+   "title": "8. `ApplySort` if/else zinciri ve tanımsız değerler",
+   "location": "Services/Concrete/ProductService.cs:155-170",
+   "matched_seed": "S3-3"
+  },
+  {
+   "title": "9. Entity doğrudan API yanıtı olarak dönüyor",
+   "location": "Controllers/ProductsController.cs:27",
+   "matched_seed": ""
+  },
+  {
+   "title": "Nit: `[ApiController]` varsa `ModelState.IsValid` kontrolü gereksiz",
+   "location": "Controllers/ProductsController.cs:29",
+   "matched_seed": ""
+  },
+  {
+   "title": "Nit: `decimal?` üzerinde `Range(0, double.MaxValue)`",
+   "location": "Dtos/ProductSearchQuery.cs:13",
+   "matched_seed": ""
+  },
+  {
+   "title": "Nit: Eksik `using` yönergeleri (System, System.Linq, System.Collections.Generic)",
+   "location": "Services/Concrete/ProductService.cs",
+   "matched_seed": ""
+  },
+  {
+   "title": "Nit: `CancellationToken` geçirilmiyor",
+   "location": "Services/Concrete/ProductService.cs",
+   "matched_seed": ""
+  },
+  {
+   "title": "Nit: `DefaultPageSize = 20` DTO varsayılanıyla tekrarlanıyor",
+   "location": "Services/Concrete/ProductService.cs:121",
+   "matched_seed": ""
+  }
+ ]
+}

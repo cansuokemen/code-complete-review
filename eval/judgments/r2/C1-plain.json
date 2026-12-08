@@ -1,0 +1,61 @@
+{
+ "seeds": [],
+ "total_findings": 11,
+ "findings": [
+  {
+   "title": "1. Sonuç 200 satırda sessizce kesiliyor",
+   "location": "Services/Concrete/LowStockReportService.cs:166",
+   "matched_seed": ""
+  },
+  {
+   "title": "2. Controller somut servis sınıfına bağımlı",
+   "location": "Controllers/StockReportsController.cs:9",
+   "matched_seed": ""
+  },
+  {
+   "title": "3. Doğrulama iki yerde tekrarlanıyor ve hata sözleşmesi tutarsız",
+   "location": "Controllers/StockReportsController.cs:31-39",
+   "matched_seed": ""
+  },
+  {
+   "title": "4. Var olmayan `categoryId` boş liste dönüyor",
+   "location": "Controllers/StockReportsController.cs:36-41",
+   "matched_seed": ""
+  },
+  {
+   "title": "5. Projeksiyonda null-forgiving (`!`) kullanımı",
+   "location": "Services/Concrete/LowStockReportService.cs:159",
+   "matched_seed": ""
+  },
+  {
+   "title": "6. Endpoint'te yetkilendirme yok",
+   "location": "Controllers/StockReportsController.cs:14-16",
+   "matched_seed": ""
+  },
+  {
+   "title": "7. Inaktif veya silinmiş ürünler rapora girebilir (soru)",
+   "location": "Services/Concrete/LowStockReportService.cs:153-155",
+   "matched_seed": ""
+  },
+  {
+   "title": "8. Test yok",
+   "location": "Diff genelinde",
+   "matched_seed": ""
+  },
+  {
+   "title": "Nit: ProducesResponseType eksik",
+   "location": "Controllers/StockReportsController.cs:25-26",
+   "matched_seed": ""
+  },
+  {
+   "title": "Nit: DI kaydı sırası ve boş satırlar",
+   "location": "Program.cs:79-84",
+   "matched_seed": ""
+  },
+  {
+   "title": "Nit: Negatif stok ayrıca işaretlenebilir",
+   "location": "Services/Concrete/LowStockReportService.cs:131",
+   "matched_seed": ""
+  }
+ ]
+}

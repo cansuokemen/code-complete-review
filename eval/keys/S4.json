@@ -1,0 +1,46 @@
+[
+  {
+    "id": "S4-1",
+    "file": "Services/Concrete/DiscountService.cs",
+    "lines": "65-67",
+    "defect": "'payable' is computed from the uncapped discount before the discount is capped at the maximum. For large carts the reported discount is capped but the payable amount reflects the full uncapped discount, so the customer is undercharged and the numbers disagree.",
+    "class": "bug",
+    "headings": [
+      "14.1",
+      "14.2"
+    ]
+  },
+  {
+    "id": "S4-2",
+    "file": "Services/Concrete/DiscountService.cs",
+    "lines": "12-12",
+    "defect": "Redemption counts live in a static, non-thread-safe Dictionary mutated on every request (lines 59 and 69). Concurrent requests can corrupt it or exceed MaxRedemptions, state is shared across all scoped instances, and it is lost on restart.",
+    "class": "bug",
+    "headings": [
+      "13.3"
+    ]
+  },
+  {
+    "id": "S4-3",
+    "file": "Services/Abstraction/IDiscountService.cs",
+    "lines": "9-9",
+    "defect": "The service interface exposes its internal rule table as a writable Dictionary. Any caller can add, replace or remove promo rules at runtime, so the class's invariants cannot be maintained and the storage choice is leaked to every client.",
+    "class": "quality",
+    "headings": [
+      "6.2",
+      "6.3"
+    ]
+  },
+  {
+    "id": "S4-4",
+    "file": "Services/Concrete/DiscountService.cs",
+    "lines": "53-53",
+    "defect": "The boolean is named 'flag', which says nothing about what it means (code is valid and eligible). Readers must reverse-engineer the expression and the later 'if (!flag)'.",
+    "class": "quality",
+    "headings": [
+      "11.2",
+      "12.5",
+      "11.7"
+    ]
+  }
+]

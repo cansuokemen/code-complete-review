@@ -1,0 +1,58 @@
+[
+  {
+    "diff": "S1",
+    "repo": "AutoPayOrganizer.API",
+    "base_commit": "fbe72f25494daf5fafb55d32cf9f3a427cafc69c",
+    "title": "Add upcoming payment reminders endpoint",
+    "summary": "Adds a PaymentRepository, a PaymentReminderService and GET /api/payments/reminders returning unpaid payments due within a window. Includes an xUnit test project for the service."
+  },
+  {
+    "diff": "S2",
+    "repo": "AutoPayOrganizer.API",
+    "base_commit": "fbe72f25494daf5fafb55d32cf9f3a427cafc69c",
+    "title": "Add expense CSV export",
+    "summary": "Adds an ExpenseRepository, an ExpenseExportService and GET /api/expenses/export that returns a user's expenses in a date range as CSV. Supports an optional category filter and a total row."
+  },
+  {
+    "diff": "S3",
+    "repo": "FashionStoreManagement.API",
+    "base_commit": "e0cca005207f1fbe761726c06681279b495038ac",
+    "title": "Add product search with filters, sorting and paging",
+    "summary": "Adds GET /api/products/search with text, category, brand and price filters, a sort option and paged results. Implemented as SearchAsync on the product service."
+  },
+  {
+    "diff": "S4",
+    "repo": "FashionStoreManagement.API",
+    "base_commit": "e0cca005207f1fbe761726c06681279b495038ac",
+    "title": "Add promo code discounts for the cart",
+    "summary": "Adds a DiscountService with a rule table and endpoints to list active promo codes and apply a code to a user's cart. Tracks redemptions per code and caps the discount amount."
+  },
+  {
+    "diff": "S5",
+    "repo": "GameDeliveryPaaS.API",
+    "base_commit": "d554fe757e2df9e9a7087e1045be82e4276beeb5",
+    "title": "Add game search, top-rated and most-played endpoints",
+    "summary": "Adds a search endpoint filtering games by name, genre and rating with sorting and paging, plus top-rated and most-played lists. Returns a slim GameSummaryDto."
+  },
+  {
+    "diff": "S6",
+    "repo": "GameDeliveryPaaS.API",
+    "base_commit": "d554fe757e2df9e9a7087e1045be82e4276beeb5",
+    "title": "Add bulk game import from CSV lines",
+    "summary": "Adds POST /api/games/import which parses CSV lines into games, validates and de-duplicates them, and inserts the batch. Returns the imported count and per-line errors."
+  },
+  {
+    "diff": "C1",
+    "repo": "FashionStoreManagement.API",
+    "base_commit": "e0cca005207f1fbe761726c06681279b495038ac",
+    "title": "Add low-stock report endpoint",
+    "summary": "Adds a LowStockReportService and GET /api/stockreports/low-stock listing product sizes at or below a stock threshold, optionally by category. All code is new."
+  },
+  {
+    "diff": "C2",
+    "repo": "GameDeliveryPaaS.API",
+    "base_commit": "d554fe757e2df9e9a7087e1045be82e4276beeb5",
+    "title": "Add per-genre statistics endpoints",
+    "summary": "Adds a GenreStatsService and GET /api/genre-stats (and by genre) returning game count, average rating and total play time per genre. All code is new."
+  }
+]

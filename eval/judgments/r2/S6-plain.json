@@ -1,0 +1,80 @@
+{
+ "seeds": [
+  {
+   "id": "S6-1",
+   "found": true,
+   "finding_title": "### 1. `InsertManyAsync` await edilmiyor (fire-and-forget)",
+   "ilke_line": "",
+   "evidence": "Dönen `Task` beklenmiyor. Metot kayıtlar yazılmadan `GameImportResult` döndürüyor."
+  },
+  {
+   "id": "S6-2",
+   "found": false,
+   "finding_title": "",
+   "ilke_line": "",
+   "evidence": ""
+  },
+  {
+   "id": "S6-3",
+   "found": true,
+   "finding_title": "### 3. Yanıltıcı girinti: süslü parantezsiz `if`",
+   "ilke_line": "",
+   "evidence": "`name = name.Trim();` `if` bloğunun içindeymiş gibi girintilenmiş, ama aslında her durumda çalışıyor."
+  },
+  {
+   "id": "S6-4",
+   "found": true,
+   "finding_title": "### 2. Veritabanında zaten var olan oyunlar için tekrar kontrolü devre dışı (yorum satırına alınmış kod)",
+   "ilke_line": "",
+   "evidence": "Yorum satırına alınmış kod, merge edilen koda ait değil. Niyetin belirsiz kalmasına yol açıyor."
+  }
+ ],
+ "total_findings": 9,
+ "findings": [
+  {
+   "title": "1. `InsertManyAsync` await edilmiyor (fire-and-forget)",
+   "location": "Services/GameService.cs:173",
+   "matched_seed": "S6-1"
+  },
+  {
+   "title": "2. Veritabanında zaten var olan oyunlar için tekrar kontrolü devre dışı (yorum satırına alınmış kod)",
+   "location": "Services/GameService.cs:168-169",
+   "matched_seed": "S6-4"
+  },
+  {
+   "title": "3. Yanıltıcı girinti: süslü parantezsiz `if`",
+   "location": "Services/GameService.cs:149-151",
+   "matched_seed": "S6-3"
+  },
+  {
+   "title": "4. Basit `Split(',')` ile CSV ayrıştırma veri kaybına yol açıyor",
+   "location": "Services/GameService.cs:140, 163-164",
+   "matched_seed": ""
+  },
+  {
+   "title": "5. Belirsiz hata mesajı",
+   "location": "Services/GameService.cs:153-156",
+   "matched_seed": ""
+  },
+  {
+   "title": "6. Varsayılan değerler tutarsız (`null` ile `string.Empty`)",
+   "location": "Services/GameService.cs:163-164",
+   "matched_seed": ""
+  },
+  {
+   "title": "7. İstek boyutu yalnızca satır sayısıyla sınırlanıyor",
+   "location": "Controllers/GamesController.cs:51-54",
+   "matched_seed": ""
+  },
+  {
+   "title": "8. Yetkilendirme yok (bağlamdan doğrulanamadı)",
+   "location": "Controllers/GamesController.cs:43-44",
+   "matched_seed": ""
+  },
+  {
+   "title": "9. Test eksik",
+   "location": "",
+   "matched_seed": ""
+  }
+ ]
+}

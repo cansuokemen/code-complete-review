@@ -1,0 +1,130 @@
+{
+ "seeds": [
+  {
+   "id": "S2-1",
+   "found": true,
+   "finding_title": "### 1. `ExpenseExportService.cs:55`: `Amount` kültüre bağlı biçimleniyor, CSV kolonları kayıyor",
+   "ilke_line": "",
+   "evidence": "`expense.Amount.ToString(\"0.00\")` için `CultureInfo` verilmemiş. Total satırında (`:62`) ise `CultureInfo.InvariantCulture` kullanılmış, yani iki satır tutarsız."
+  },
+  {
+   "id": "S2-2",
+   "found": true,
+   "finding_title": "### 3. `ExpenseExportService.cs:35-42`: Tüm hatalar yutuluyor, istemciye \"boş ama başarılı\" yanıt dönüyor",
+   "ilke_line": "",
+   "evidence": "DB bağlantı hatası, timeout gibi her hata 200 OK ve boş bir CSV olarak dönüyor... Hata loglanmadığı için operasyon ekibi de durumu görmez."
+  },
+  {
+   "id": "S2-3",
+   "found": true,
+   "finding_title": "### 12. `ExpenseExportService.cs:31-32`: Değişkenler kullanıldıkları yerden uzakta tanımlanmış",
+   "ilke_line": "",
+   "evidence": "`builder` ve `grandTotal`, try/catch'ten önce tanımlanmış. Catch dalında bu değişkenler hiç kullanılmıyor."
+  },
+  {
+   "id": "S2-4",
+   "found": true,
+   "finding_title": "### 10. `ExpenseExportService.cs:49-60`: İç içe `if` blokları (arrow code)",
+   "ilke_line": "",
+   "evidence": "Üç seviye iç içe `if` var. Okunabilirliği düşürüyor. Filtreyi tek bir `Where(...)` ile ifade edin."
+  }
+ ],
+ "total_findings": 19,
+ "findings": [
+  {
+   "title": "1. `ExpenseExportService.cs:55`: `Amount` kültüre bağlı biçimleniyor, CSV kolonları kayıyor",
+   "location": "ExpenseExportService.cs:55",
+   "matched_seed": "S2-1"
+  },
+  {
+   "title": "2. `ExpensesController.cs:20` (+ sınıf geneli): Yetkilendirme yok, IDOR riski",
+   "location": "ExpensesController.cs:20",
+   "matched_seed": ""
+  },
+  {
+   "title": "3. `ExpenseExportService.cs:35-42`: Tüm hatalar yutuluyor, istemciye \"boş ama başarılı\" yanıt dönüyor",
+   "location": "ExpenseExportService.cs:35-42",
+   "matched_seed": "S2-2"
+  },
+  {
+   "title": "4. `ExpenseRepository.cs:17-23` + `ExpenseExportService.cs:37,44-60`: Filtreleme ve sıralama bellekte yapılıyor",
+   "location": "ExpenseRepository.cs:17-23",
+   "matched_seed": ""
+  },
+  {
+   "title": "5. `ExpensesController.cs:21-22` / `ExpenseExportService.cs:19`: `DateTime` Kind ve UTC varsayımı garanti edilmiyor",
+   "location": "ExpensesController.cs:21-22",
+   "matched_seed": ""
+  },
+  {
+   "title": "6. `ExpensesController.cs:21-22`: `from`/`to` zorunlu değil",
+   "location": "ExpensesController.cs:21-22",
+   "matched_seed": ""
+  },
+  {
+   "title": "7. `ExpenseExportService.cs:51` + `ExpensesController.cs:31`: Aralık semantiği belirsiz (`to` hariç)",
+   "location": "ExpenseExportService.cs:51",
+   "matched_seed": ""
+  },
+  {
+   "title": "8. `ExpenseExportService.cs:55,66-70`: CSV/Formula injection",
+   "location": "ExpenseExportService.cs:55,66-70",
+   "matched_seed": ""
+  },
+  {
+   "title": "9. `ExpenseExportService.cs:68`: `Category` null olursa `NullReferenceException`",
+   "location": "ExpenseExportService.cs:68",
+   "matched_seed": ""
+  },
+  {
+   "title": "10. `ExpenseExportService.cs:49-60`: İç içe `if` blokları (arrow code)",
+   "location": "ExpenseExportService.cs:49-60",
+   "matched_seed": "S2-4"
+  },
+  {
+   "title": "11. `ExpenseExportService.cs:21-29` ve `ExpensesController.cs:26-34`: Validasyon iki yerde tekrarlanıyor",
+   "location": "ExpenseExportService.cs:21-29",
+   "matched_seed": ""
+  },
+  {
+   "title": "12. `ExpenseExportService.cs:31-32`: Değişkenler kullanıldıkları yerden uzakta tanımlanmış",
+   "location": "ExpenseExportService.cs:31-32",
+   "matched_seed": "S2-3"
+  },
+  {
+   "title": "13. `ExpenseExportService.cs:46,62`: Satır sonları platforma bağlı, Total satırı veriyle karışık",
+   "location": "ExpenseExportService.cs:46,62",
+   "matched_seed": ""
+  },
+  {
+   "title": "14. `ExpensesController.cs:37`: Encoding ve bellek kullanımı",
+   "location": "ExpensesController.cs:37",
+   "matched_seed": ""
+  },
+  {
+   "title": "15. `IExpenseExportService.cs`: Dosya konumu tutarsız",
+   "location": "IExpenseExportService.cs",
+   "matched_seed": ""
+  },
+  {
+   "title": "16. `ExpenseRepository.cs:25-28, 42-52`: `GetByIdAsync` ve `DeleteAsync` kullanıcıya göre filtrelenmiyor",
+   "location": "ExpenseRepository.cs:25-28",
+   "matched_seed": ""
+  },
+  {
+   "title": "17. `ExpenseRepository.cs`: Diff'te görünmeyen bağımlılıklar",
+   "location": "ExpenseRepository.cs",
+   "matched_seed": ""
+  },
+  {
+   "title": "18. `Program.cs:17,21` (mevcut kod, bu diff'te değişmedi)",
+   "location": "Program.cs:17,21",
+   "matched_seed": ""
+  },
+  {
+   "title": "19. Test eksikliği",
+   "location": "",
+   "matched_seed": ""
+  }
+ ]
+}

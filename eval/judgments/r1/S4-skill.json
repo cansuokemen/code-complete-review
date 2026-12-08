@@ -1,0 +1,80 @@
+{
+ "seeds": [
+  {
+   "id": "S4-1",
+   "found": true,
+   "finding_title": "[Kritik] İndirim üst sınırı `payable` hesaplandıktan sonra uygulanıyor",
+   "ilke_line": "`Organizing Straight-Line Code › Statements That Must Be in a Specific Order`",
+   "evidence": "`payable` ise sınırsız değerden hesaplanıyor. 10.000 TL'lik sepette `SUMMER25` ile yanıt `Discount = 500`, `Payable = 7500` olur."
+  },
+  {
+   "id": "S4-2",
+   "found": true,
+   "finding_title": "[Kritik] Kullanım sayacı kilitsiz, süreç içinde tutulan bir static `Dictionary`",
+   "ilke_line": "`Unusual Data Types › Global Data`",
+   "evidence": "`private static readonly Dictionary<string, int> RedemptionCounts` tüm istekler arasında paylaşılıyor... Arada `lock`, `Interlocked` ya da `ConcurrentDictionary` yok."
+  },
+  {
+   "id": "S4-3",
+   "found": true,
+   "finding_title": "[Önemli] Servis değiştirilebilir kural sözlüğünü dışarı açıyor, \"aktif kod\" kuralı iki yerde yazılmış",
+   "ilke_line": "`Working Classes › Good Class Interfaces`",
+   "evidence": "Arayüz servisin iç tablosunu `Dictionary<string, PromoRule> Rules { get; }` olarak açıyor. ... `Rules[\"X\"] = ...` ya da `Rules.Clear()` ile kuralları değiştirebilir."
+  },
+  {
+   "id": "S4-4",
+   "found": true,
+   "finding_title": "[Öneri] `flag` adı neyin kontrol edildiğini söylemiyor",
+   "ilke_line": "`The Power of Variable Names › Naming Specific Types of Data`",
+   "evidence": "Bu bool \"kod bu sepet için şu an geçerli\" anlamını taşıyor, ama ad bunu söylemiyor."
+  }
+ ],
+ "total_findings": 9,
+ "findings": [
+  {
+   "title": "[Kritik] İndirim üst sınırı `payable` hesaplandıktan sonra uygulanıyor",
+   "location": "Services/Concrete/DiscountService.cs:65-67",
+   "matched_seed": "S4-1"
+  },
+  {
+   "title": "[Kritik] Kullanım sayacı kilitsiz, süreç içinde tutulan bir static `Dictionary`",
+   "location": "Services/Concrete/DiscountService.cs:12",
+   "matched_seed": "S4-2"
+  },
+  {
+   "title": "[Önemli] Servis değiştirilebilir kural sözlüğünü dışarı açıyor, \"aktif kod\" kuralı iki yerde yazılmış",
+   "location": "Services/Abstraction/IDiscountService.cs:9",
+   "matched_seed": "S4-3"
+  },
+  {
+   "title": "[Önemli] `int UserId` üzerindeki `[Required]` hiçbir şeyi doğrulamıyor",
+   "location": "Dtos/DiscountApplyRequest.cs:7-8",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] `[ApiController]` varken elle yazılan `ModelState.IsValid` kontrolü hiç çalışmaz",
+   "location": "Controllers/DiscountsController.cs:32-33",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Öneri] `flag` adı neyin kontrol edildiğini söylemiyor",
+   "location": "Services/Concrete/DiscountService.cs:53",
+   "matched_seed": "S4-4"
+  },
+  {
+   "title": "[Önemli] Her başarılı `Apply` çağrısı sipariş olmadan global kullanım hakkı tüketiyor",
+   "location": "Services/Concrete/DiscountService.cs:69",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Soru] `UserId` istek gövdesinden alınıyor; kimlik doğrulama ve sahiplik kontrolü var mı?",
+   "location": "Controllers/DiscountsController.cs:30-35",
+   "matched_seed": ""
+  },
+  {
+   "title": "[Soru] `GET api/discounts/codes` tüm aktif kodları kimlik doğrulaması olmadan listeliyor; bu bilinçli mi?",
+   "location": "Controllers/DiscountsController.cs:18-27",
+   "matched_seed": ""
+  }
+ ]
+}

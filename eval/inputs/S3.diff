@@ -1,0 +1,239 @@
+diff --git a/Controllers/ProductsController.cs b/Controllers/ProductsController.cs
+index ffc16c7..290a5d7 100644
+--- a/Controllers/ProductsController.cs
++++ b/Controllers/ProductsController.cs
+@@ -14,24 +14,37 @@ namespace FashionStoreManagement.API.Controllers
+         public ProductsController(IProductService productService)
+         {
+             _productService = productService;
+         }
+ 
+         [HttpGet]
+         public async Task<ActionResult<IEnumerable<Product>>> GetProducts()
+         {
+             var products = await _productService.GetAllAsync();
+             return Ok(products);
+         }
+ 
++        [HttpGet("search")]
++        public async Task<ActionResult<PagedResult<Product>>> SearchProducts([FromQuery] ProductSearchQuery query)
++        {
++            if (!ModelState.IsValid)
++                return BadRequest(ModelState);
++
++            if (query.MinPrice > query.MaxPrice)
++                return BadRequest("Minimum fiyat maksimum fiyattan büyük olamaz.");
++
++            var result = await _productService.SearchAsync(query);
++            return Ok(result);
++        }
++
+         [HttpGet("{id}")]
+         public async Task<ActionResult<Product>> GetProduct(int id)
+         {
+             var product = await _productService.GetByIdAsync(id);
+             if (product == null)
+                 return NotFound();
+ 
+             return Ok(product);
+         }
+ 
+         [HttpPost]
+         public async Task<ActionResult<Product>> CreateProduct([FromBody] ProductCreateDto dto)
+diff --git a/Dtos/PagedResult.cs b/Dtos/PagedResult.cs
+new file mode 100644
+index 0000000..ad34495
+--- /dev/null
++++ b/Dtos/PagedResult.cs
+@@ -0,0 +1,4 @@
++namespace FashionStoreManagement.API.Dtos
++{
++    public record PagedResult<T>(IReadOnlyList<T> Items, int TotalCount, int Page, int TotalPages);
++}
+diff --git a/Dtos/ProductSearchQuery.cs b/Dtos/ProductSearchQuery.cs
+new file mode 100644
+index 0000000..10f698f
+--- /dev/null
++++ b/Dtos/ProductSearchQuery.cs
+@@ -0,0 +1,25 @@
++using System.ComponentModel.DataAnnotations;
++
++namespace FashionStoreManagement.API.Dtos
++{
++    public class ProductSearchQuery
++    {
++        public string? Text { get; set; }
++
++        public int? CategoryId { get; set; }
++
++        public int? BrandId { get; set; }
++
++        [Range(0, double.MaxValue, ErrorMessage = "Minimum fiyat negatif olamaz.")]
++        public decimal? MinPrice { get; set; }
++
++        [Range(0, double.MaxValue, ErrorMessage = "Maksimum fiyat negatif olamaz.")]
++        public decimal? MaxPrice { get; set; }
++
++        public string? Sort { get; set; }
++
++        public int Page { get; set; } = 1;
++
++        public int PageSize { get; set; } = 20;
++    }
++}
+diff --git a/Services/Abstraction/IProductService.cs b/Services/Abstraction/IProductService.cs
+index 5f2f489..29f7a29 100644
+--- a/Services/Abstraction/IProductService.cs
++++ b/Services/Abstraction/IProductService.cs
+@@ -3,14 +3,15 @@ using FashionStoreManagement.API.Entities;
+ using System.Collections.Generic;
+ using System.Threading.Tasks;
+ 
+ namespace FashionStoreManagement.API.Services.Abstraction
+ {
+     public interface IProductService
+     {
+         Task<IEnumerable<Product>> GetAllAsync();
+         Task<Product?> GetByIdAsync(int id);
+         Task<Product> CreateAsync(ProductCreateDto dto);
+         Task<Product?> UpdateAsync(int id, ProductCreateDto dto);
+         Task<bool> DeleteAsync(int id);
++        Task<PagedResult<Product>> SearchAsync(ProductSearchQuery query);
+     }
+ }
+diff --git a/Services/Concrete/ProductService.cs b/Services/Concrete/ProductService.cs
+index 55a863d..8ab1a8c 100644
+--- a/Services/Concrete/ProductService.cs
++++ b/Services/Concrete/ProductService.cs
+@@ -1,24 +1,27 @@
+ ﻿using FashionStoreManagement.API.Data;
+ using FashionStoreManagement.API.Dtos;
+ using FashionStoreManagement.API.Entities;
+ using FashionStoreManagement.API.Services.Abstraction;
+ using Microsoft.EntityFrameworkCore;
+ using System.Collections.Generic;
+ using System.Threading.Tasks;
+ 
+ namespace FashionStoreManagement.API.Services.Concrete
+ {
+     public class ProductService : IProductService
+     {
++        private const int DefaultPageSize = 20;
++        private const int MaxPageSize = 100;
++
+         private readonly AppDbContext _context;
+ 
+         public ProductService(AppDbContext context)
+         {
+             _context = context;
+         }
+ 
+         public async Task<IEnumerable<Product>> GetAllAsync()
+         {
+             return await _context.Products
+                 .Include(p => p.Category)
+                 .Include(p => p.Brand)
+@@ -68,14 +71,103 @@ namespace FashionStoreManagement.API.Services.Concrete
+             return product;
+         }
+ 
+         public async Task<bool> DeleteAsync(int id)
+         {
+             var product = await _context.Products.FindAsync(id);
+             if (product == null) return false;
+ 
+             _context.Products.Remove(product);
+             await _context.SaveChangesAsync();
+             return true;
+         }
++
++        public async Task<PagedResult<Product>> SearchAsync(ProductSearchQuery query)
++        {
++            ValidateQuery(query);
++
++            IQueryable<Product> products = _context.Products
++                .AsNoTracking()
++                .Include(p => p.Category)
++                .Include(p => p.Brand);
++
++            string text = query.Text.Trim().ToLower();
++            if (text.Length > 0)
++            {
++                products = products.Where(p => p.Name.ToLower().Contains(text));
++            }
++
++            if (query.CategoryId.HasValue)
++            {
++                products = products.Where(p => p.CategoryId == query.CategoryId.Value);
++            }
++
++            if (query.BrandId.HasValue)
++            {
++                products = products.Where(p => p.BrandId == query.BrandId.Value);
++            }
++
++            if (query.MinPrice.HasValue)
++            {
++                products = products.Where(p => p.Price >= query.MinPrice.Value);
++            }
++
++            if (query.MaxPrice.HasValue)
++            {
++                products = products.Where(p => p.Price <= query.MaxPrice.Value);
++            }
++
++            products = ApplySort(products, query.Sort);
++
++            int totalCount = await products.CountAsync();
++            int totalPages = totalCount / query.PageSize;
++
++            var items = await products
++                .Skip((query.Page - 1) * query.PageSize)
++                .Take(query.PageSize)
++                .ToListAsync();
++
++            return new PagedResult<Product>(items, totalCount, query.Page, totalPages);
++        }
++
++        private static void ValidateQuery(ProductSearchQuery query)
++        {
++            if (query.MinPrice > query.MaxPrice)
++            {
++                throw new ArgumentException("Minimum fiyat maksimum fiyattan büyük olamaz.");
++            }
++
++            if (query.Page < 1)
++            {
++                query.Page = 1;
++            }
++
++            if (query.PageSize < 1)
++            {
++                query.PageSize = DefaultPageSize;
++            }
++
++            if (query.PageSize > MaxPageSize)
++            {
++                query.PageSize = MaxPageSize;
++            }
++        }
++
++        private static IQueryable<Product> ApplySort(IQueryable<Product> products, string? sort)
++        {
++            if (sort == "price_asc")
++                return products.OrderBy(p => p.Price);
++            else if (sort == "price_desc")
++                return products.OrderByDescending(p => p.Price);
++            else if (sort == "name_asc")
++                return products.OrderBy(p => p.Name);
++            else if (sort == "name_desc")
++                return products.OrderByDescending(p => p.Name);
++            else if (sort == "newest")
++                return products.OrderByDescending(p => p.Id);
++            else if (sort == "oldest")
++                return products.OrderBy(p => p.Id);
++            else
++                return products.OrderBy(p => p.Id);
++        }
+     }
+ }

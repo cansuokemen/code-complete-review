@@ -1,0 +1,172 @@
+diff --git a/Controllers/GenreStatsController.cs b/Controllers/GenreStatsController.cs
+new file mode 100644
+index 0000000..2fd2a3a
+--- /dev/null
++++ b/Controllers/GenreStatsController.cs
+@@ -0,0 +1,43 @@
++using GameDeliveryPaaS.API.Services;
++using Microsoft.AspNetCore.Mvc;
++
++namespace GameDeliveryPaaS.API.Controllers
++{
++    [ApiController]
++    [Route("api/genre-stats")]
++    public class GenreStatsController : ControllerBase
++    {
++        private const int MaxGenreLength = 64;
++
++        private readonly GenreStatsService _genreStatsService;
++
++        public GenreStatsController(GenreStatsService genreStatsService)
++        {
++            _genreStatsService = genreStatsService;
++        }
++
++        [HttpGet]
++        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
++        {
++            var stats = await _genreStatsService.GetGenreStatsAsync(cancellationToken);
++            return Ok(stats);
++        }
++
++        [HttpGet("{genre}")]
++        public async Task<IActionResult> GetByGenre(string genre, CancellationToken cancellationToken)
++        {
++            if (string.IsNullOrWhiteSpace(genre) || genre.Length > MaxGenreLength)
++            {
++                return BadRequest($"genre must be between 1 and {MaxGenreLength} characters.");
++            }
++
++            var stats = await _genreStatsService.GetGenreStatsAsync(genre, cancellationToken);
++            if (stats is null)
++            {
++                return NotFound($"No games found for genre '{genre}'.");
++            }
++
++            return Ok(stats);
++        }
++    }
++}
+diff --git a/Models/GenreStatsDto.cs b/Models/GenreStatsDto.cs
+new file mode 100644
+index 0000000..6811180
+--- /dev/null
++++ b/Models/GenreStatsDto.cs
+@@ -0,0 +1,4 @@
++namespace GameDeliveryPaaS.API.Models
++{
++    public record GenreStatsDto(string Genre, int GameCount, double AverageRating, long TotalPlayTime);
++}
+diff --git a/Program.cs b/Program.cs
+index f957f18..dc5f3cb 100644
+--- a/Program.cs
++++ b/Program.cs
+@@ -47,24 +47,25 @@ builder.Services.AddSingleton<IMongoClient>(serviceProvider =>
+     return new MongoClient(mongoSettings);
+ });
+ 
+ builder.Services.AddSingleton(serviceProvider =>
+ {
+     var mongoClient = serviceProvider.GetRequiredService<IMongoClient>();
+     var settings = serviceProvider.GetRequiredService<IOptions<MongoDbSettings>>().Value;
+     return mongoClient.GetDatabase(settings.DatabaseName);
+ });
+ 
+ builder.Services.AddSingleton<GameService>();
+ builder.Services.AddSingleton<UserService>();
++builder.Services.AddSingleton<GenreStatsService>();
+ 
+ var app = builder.Build();
+ 
+ // Swagger arayüzü ve JSON
+ app.UseSwagger();
+ app.UseSwaggerUI();
+ 
+ // CORS
+ app.UseHttpsRedirection();
+ 
+ app.UseCors("AllowAll");
+ 
+diff --git a/Services/GenreStatsService.cs b/Services/GenreStatsService.cs
+new file mode 100644
+index 0000000..01938f0
+--- /dev/null
++++ b/Services/GenreStatsService.cs
+@@ -0,0 +1,77 @@
++using GameDeliveryPaaS.API.Models;
++using MongoDB.Driver;
++
++namespace GameDeliveryPaaS.API.Services
++{
++    public class GenreStatsService
++    {
++        public const string UnspecifiedGenre = "Unspecified";
++
++        private const int RatingDecimals = 2;
++
++        private readonly IMongoCollection<Game> _games;
++
++        public GenreStatsService(IMongoDatabase database)
++        {
++            ArgumentNullException.ThrowIfNull(database);
++            _games = database.GetCollection<Game>("Games");
++        }
++
++        public async Task<IReadOnlyList<GenreStatsDto>> GetGenreStatsAsync(CancellationToken cancellationToken = default)
++        {
++            var rows = await LoadRowsAsync(cancellationToken);
++
++            return rows
++                .GroupBy(row => NormalizeGenre(row.Genre), StringComparer.OrdinalIgnoreCase)
++                .Select(group => BuildStats(group.Key, group.ToList()))
++                .OrderByDescending(stats => stats.GameCount)
++                .ThenBy(stats => stats.Genre, StringComparer.OrdinalIgnoreCase)
++                .ToList();
++        }
++
++        public async Task<GenreStatsDto?> GetGenreStatsAsync(string genre, CancellationToken cancellationToken = default)
++        {
++            if (string.IsNullOrWhiteSpace(genre))
++            {
++                throw new ArgumentException("A genre is required.", nameof(genre));
++            }
++
++            string wanted = NormalizeGenre(genre);
++            var rows = await LoadRowsAsync(cancellationToken);
++
++            var matching = rows
++                .Where(row => string.Equals(NormalizeGenre(row.Genre), wanted, StringComparison.OrdinalIgnoreCase))
++                .ToList();
++
++            return matching.Count == 0 ? null : BuildStats(wanted, matching);
++        }
++
++        private async Task<List<GameStatsRow>> LoadRowsAsync(CancellationToken cancellationToken)
++        {
++            return await _games
++                .Find(_ => true)
++                .Project(game => new GameStatsRow(game.Genre, game.AverageRating, game.TotalPlayTime))
++                .ToListAsync(cancellationToken);
++        }
++
++        private static GenreStatsDto BuildStats(string genre, IReadOnlyList<GameStatsRow> rows)
++        {
++            var ratedRows = rows.Where(row => row.AverageRating > 0).ToList();
++
++            double averageRating = ratedRows.Count == 0
++                ? 0
++                : Math.Round(ratedRows.Average(row => row.AverageRating), RatingDecimals);
++
++            long totalPlayTime = rows.Sum(row => (long)row.TotalPlayTime);
++
++            return new GenreStatsDto(genre, rows.Count, averageRating, totalPlayTime);
++        }
++
++        private static string NormalizeGenre(string? genre)
++        {
++            return string.IsNullOrWhiteSpace(genre) ? UnspecifiedGenre : genre.Trim();
++        }
++
++        private sealed record GameStatsRow(string? Genre, double AverageRating, int TotalPlayTime);
++    }
++}

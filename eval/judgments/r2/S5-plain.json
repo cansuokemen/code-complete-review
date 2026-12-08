@@ -1,0 +1,100 @@
+{
+ "seeds": [
+  {
+   "id": "S5-1",
+   "found": true,
+   "finding_title": "### 6. `g.Name` null ise `NullReferenceException` oluşur",
+   "ilke_line": "",
+   "evidence": "`g.Name.Contains(...)` null kontrolü yapmıyor. ... Veritabanında `Name` alanı boş tek bir doküman bile `name` parametreli tüm aramaları 500 ile düşürür."
+  },
+  {
+   "id": "S5-2",
+   "found": true,
+   "finding_title": "### 1. `GetMostPlayedAsync` içinde off-by-one: fazla kayıt dönüyor ya da istisna fırlatıyor",
+   "ilke_line": "",
+   "evidence": "Döngü koşulu `<` olmalıyken `<=` yazılmış. `count < oyun sayısı` ise `count + 1` kayıt döner... `ordered[ordered.Count]` erişimi `ArgumentOutOfRangeException` fırlatır."
+  },
+  {
+   "id": "S5-3",
+   "found": true,
+   "finding_title": "### 3. `GetTopRatedAsync` elle yazılmış O(n·count) seçme sıralaması kullanıyor ve tüm koleksiyonu çekiyor",
+   "ilke_line": "",
+   "evidence": "her turda listeyi baştan tarayıp `RemoveAt` ile eleman silen bir seçme sıralaması çalışıyor... Gereksiz karmaşık ve okunması zor."
+  },
+  {
+   "id": "S5-4",
+   "found": false,
+   "finding_title": "",
+   "ilke_line": "",
+   "evidence": ""
+  }
+ ],
+ "total_findings": 13,
+ "findings": [
+  {
+   "title": "1. `GetMostPlayedAsync` içinde off-by-one: fazla kayıt dönüyor ya da istisna fırlatıyor",
+   "location": "Services/GameService.cs:222",
+   "matched_seed": "S5-2"
+  },
+  {
+   "title": "2. `SearchGamesAsync` filtrelenmiş koleksiyonun tamamını belleğe çekip sayfalamayı bellekte yapıyor",
+   "location": "Services/GameService.cs:163-188",
+   "matched_seed": ""
+  },
+  {
+   "title": "3. `GetTopRatedAsync` elle yazılmış O(n·count) seçme sıralaması kullanıyor ve tüm koleksiyonu çekiyor",
+   "location": "Services/GameService.cs:191-213",
+   "matched_seed": "S5-3"
+  },
+  {
+   "title": "4. Sıralamada ikincil anahtar olmadığı için sayfalama deterministik değil",
+   "location": "Services/GameService.cs:175-181",
+   "matched_seed": ""
+  },
+  {
+   "title": "5. `descending` parametresi isme göre sıralamada yok sayılıyor",
+   "location": "Services/GameService.cs:181",
+   "matched_seed": ""
+  },
+  {
+   "title": "6. `g.Name` null ise `NullReferenceException` oluşur",
+   "location": "Services/GameService.cs:168",
+   "matched_seed": "S5-1"
+  },
+  {
+   "title": "7. `(page - 1) * pageSize` taşabilir",
+   "location": "Services/GameService.cs:185",
+   "matched_seed": ""
+  },
+  {
+   "title": "8. Tür ve isim filtrelerinin büyük/küçük harf davranışı tutarsız",
+   "location": "Services/GameService.cs:150",
+   "matched_seed": ""
+  },
+  {
+   "title": "9. `minRating` doğrulanmıyor",
+   "location": "Controllers/GamesController.cs:50-57",
+   "matched_seed": ""
+  },
+  {
+   "title": "10. `count` doğrulaması tekrar ediyor",
+   "location": "Controllers/GamesController.cs:70-73",
+   "matched_seed": ""
+  },
+  {
+   "title": "11. Sayfalı yanıtta toplam kayıt bilgisi yok",
+   "location": "Controllers/GamesController.cs:64",
+   "matched_seed": ""
+  },
+  {
+   "title": "12. Tüm kayıtları çekmek için `_ => true` kullanılıyor",
+   "location": "Services/GameService.cs:193",
+   "matched_seed": ""
+  },
+  {
+   "title": "13. Test eklenmemiş",
+   "location": "",
+   "matched_seed": ""
+  }
+ ]
+}
